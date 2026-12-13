@@ -84,6 +84,89 @@ test('the captain must accept the exact number the rider offered', async () => {
     }
 });
 
+test('a fare read back from the database as a numeric string is still a number', async () => {
+    const { rules, dir } = await loadRules();
+    try {
+        // Postgres returns numeric(12,4) as text: "1.2000". Every money path has to
+        // treat that as the same amount as 1.2, otherwise a finished paid ride looks
+        // unpaid and the settlement endpoint refuses to charge it.
+        const fromDb = ride({ offeredFarePi: '1.2000', agreedFarePi: '1.2000', tipPi: '0.0000' });
+        assert.equal(rules.agreedFare(fromDb), 1.2);
+        assert.equal(rules.ridePayableAmount(fromDb, {}).amountPi, 1.2);
+
+        const view = rules.settlementView(fromDb, '0.0000', 'ON_COMPLETION');
+        assert.equal(view.state, 'DUE');
+        assert.equal(view.agreedPi, 1.2);
+        assert.equal(view.balanceDuePi, 1.2);
+
+        const paid = rules.settlementView(fromDb, '1.2000', 'ON_COMPLETION');
+        assert.equal(paid.state, 'PAID');
+        assert.equal(paid.balanceDuePi, 0);
+
+        // A captain's device that echoes the stored string accepts it unchanged.
+        assert.equal(rules.assertCaptainAcceptsOffer('1.2000', '1.2'), 1.2);
+        assert.equal(rules.assertCaptainAcceptsOffer('1.2000', 1.2), 1.2);
+        // ...and one unit more is still a different amount, not a rounding accident.
+        assert.throws(() => rules.assertCaptainAcceptsOffer('1.2000', '1.2001'), /does not match/);
+        assert.throws(() => rules.assertCaptainAcceptsOffer(1.2, '1.1999'), /does not match/);
+    } finally {
+        await rm(dir, { recursive: true, force: true });
+    }
+});
+
+test('a fare with more than four decimals is refused, never silently rounded', async () => {
+    const { rules, dir } = await loadRules();
+    try {
+        assert.throws(() => rules.parseOfferedFare('1.23456'), /at most 4 decimals/);
+        assert.throws(() => rules.assertCaptainAcceptsOffer(1.2, '1.234567'), /at most 4 decimals/);
+        // Four decimals is exactly the stored scale and is accepted as typed.
+        assert.equal(rules.parseOfferedFare('1.2345'), 1.2345);
+        assert.equal(rules.assertCaptainAcceptsOffer('1.2345', '1.2345'), 1.2345);
+    } finally {
+        await rm(dir, { recursive: true, force: true });
+    }
+});
+
+test('amounts compare as exact 1/10000 units, not as floats', async () => {
+    const { rules, dir } = await loadRules();
+    try {
+        // 0.1 + 0.2 !== 0.3 in floats; at the stored scale it is the same amount.
+        assert.equal(rules.toPiUnits(0.1) + rules.toPiUnits(0.2), rules.toPiUnits(0.3));
+        assert.equal(rules.fromPiUnits(rules.toPiUnits('2.5000')), 2.5);
+        assert.equal(rules.toPiUnits('abc'), null);
+        assert.equal(rules.toPiUnits(undefined), null);
+        assert.equal(rules.assertCaptainAcceptsOffer(2.5, '2.50'), 2.5);
+    } finally {
+        await rm(dir, { recursive: true, force: true });
+    }
+});
+
+test('the schema and the migration agree on the fare columns', async () => {
+    const schema = await readFile(new URL('../db/schema.ts', import.meta.url), 'utf8');
+    const migration = await readFile(
+        new URL('../netlify/database/migrations/20261212120000_ride_fixed_fare.sql', import.meta.url),
+        'utf8',
+    );
+
+    // Both sides must use the exact decimal type, and the schema must read it as a
+    // number, because Postgres sends numeric as a string.
+    assert.ok(schema.includes('numeric(name, { precision:'), 'schema must declare Pi amounts as numeric');
+    assert.ok(schema.includes('mode: "number"'), 'numeric columns must be read as numbers');
+    assert.equal(schema.includes('doublePrecision("offered_fare_pi")'), false);
+    assert.equal(schema.includes('doublePrecision("agreed_fare_pi")'), false);
+
+    assert.ok(migration.includes('offered_fare_pi numeric(12, 4)'));
+    assert.ok(migration.includes('agreed_fare_pi numeric(12, 4)'));
+    assert.ok(migration.includes('ALTER COLUMN offered_fare_pi TYPE numeric(12, 4)'));
+    assert.ok(migration.includes('ALTER COLUMN agreed_fare_pi TYPE numeric(12, 4)'));
+
+    // basis is written and constrained, and the exact-acceptance rule is in the DB.
+    assert.ok(migration.includes("purpose = 'RIDE'") && migration.includes("basis = 'AGREED_FARE'"));
+    assert.ok(migration.includes('orders_and_rides_agreed_matches_offer_chk'));
+    assert.ok(migration.includes('payments_one_open_per_reference_idx'));
+    assert.ok(migration.includes('payments_one_completed_per_reference_idx'));
+});
+
 test('nothing is payable before the passenger arrives', async () => {
     const { rules, dir } = await loadRules();
     try {
@@ -201,18 +284,26 @@ test('money already taken on a cancelled ride is flagged as a manual refund', as
     }
 });
 
-test('the completion timing is the default and can be switched for a pilot', async () => {
+test('the fare is only ever collected after the ride is COMPLETED', async () => {
     const { rules, dir } = await loadRules();
     try {
         delete process.env.RIDE_PAYMENT_TIMING;
         assert.equal(rules.paymentTiming(), 'ON_COMPLETION');
+
+        // The old early-collection switch no longer moves the charge: a pilot that
+        // still sets it gets ON_COMPLETION and a warning, not money before the trip.
         process.env.RIDE_PAYMENT_TIMING = 'AT_ACCEPTANCE';
-        assert.equal(rules.paymentTiming(), 'AT_ACCEPTANCE');
-        // Acceptance timing still refuses a ride that no captain has taken.
-        assert.throws(
-            () => rules.ridePayableAmount(ride({ status: 'SEARCHING', completedAt: null }), { timing: 'AT_ACCEPTANCE' }),
-            /has not accepted/,
-        );
+        assert.equal(rules.paymentTiming(), 'ON_COMPLETION');
+
+        // Whatever is asked for, an unfinished ride is not payable.
+        for (const status of ['SEARCHING', 'ACCEPTED', 'ARRIVING', 'ARRIVED', 'IN_PROGRESS']) {
+            assert.throws(
+                () => rules.ridePayableAmount(ride({ status, completedAt: null }), { timing: 'AT_ACCEPTANCE' }),
+                /not finished yet/,
+                `${status} must not be payable`,
+            );
+        }
+        assert.equal(rules.ridePayableAmount(ride(), {}).amountPi, 1.2);
         process.env.RIDE_PAYMENT_TIMING = '';
     } finally {
         delete process.env.RIDE_PAYMENT_TIMING;

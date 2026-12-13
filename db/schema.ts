@@ -6,11 +6,26 @@ import {
   boolean,
   integer,
   doublePrecision,
+  numeric,
   timestamp,
   jsonb,
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+
+/**
+ * A Pi amount, stored as an exact decimal, not a float.
+ *
+ * `numeric(12,4)` is the same type the migrations create, and `mode: "number"`
+ * is what keeps code and database in agreement: Postgres sends a `numeric` as the
+ * string "1.2000", and without the number mode drizzle hands that string straight
+ * to the payment code, where `Number.isFinite("1.2000")` is false and every
+ * settlement looks like "no fare agreed". With it, a value is read back as 1.2 and
+ * written as a string that Postgres casts exactly, so the amount the rider offered,
+ * the amount the captain accepted and the amount Pi is asked to charge are the same
+ * four-decimal number.
+ */
+const piAmount = (name: string, scale: number = 4) => numeric(name, { precision: scale === 4 ? 12 : 20, scale, mode: "number" });
 
 export type Role = "CUSTOMER" | "TAXI_CAPTAIN" | "DELIVERY_CAPTAIN" | "MERCHANT";
 
@@ -156,8 +171,8 @@ export const ordersAndRides = pgTable(
     // The fare the rider names before requesting, and the amount the captain
     // accepts. Once agreedAt is set the number is fixed for the whole ride:
     // arriving at the destination makes it payable, it does not recalculate it.
-    offeredFarePi: doublePrecision("offered_fare_pi").notNull().default(0),
-    agreedFarePi: doublePrecision("agreed_fare_pi"),
+    offeredFarePi: piAmount("offered_fare_pi"),
+    agreedFarePi: piAmount("agreed_fare_pi"),
     agreedAt: timestamp("agreed_at", { withTimezone: true }),
     surgeMultiplier: doublePrecision("surge_multiplier").notNull().default(1),
     status: varchar({ length: 20 }).$type<JobStatus>().notNull().default("PENDING_PAYMENT"),
@@ -165,8 +180,8 @@ export const ordersAndRides = pgTable(
     subtotalPi: doublePrecision("subtotal_pi").notNull().default(0),
     deliveryFeePi: doublePrecision("delivery_fee_pi").notNull().default(0),
     discountPi: doublePrecision("discount_pi").notNull().default(0),
-    farePi: doublePrecision("fare_pi").notNull(),
-    tipPi: doublePrecision("tip_pi").notNull().default(0),
+    farePi: piAmount("fare_pi").notNull(),
+    tipPi: piAmount("tip_pi").notNull().default(0),
     isVip: boolean("is_vip").notNull().default(false),
     // Dispatch state: the captain currently holding the offer and who already passed on it.
     offeredTo: uuid("offered_to").references(() => users.id),
@@ -199,7 +214,7 @@ export const payments = pgTable("payments", {
   userId: uuid("user_id").notNull().references(() => users.id),
   purpose: varchar({ length: 30 }).$type<PaymentPurpose>().notNull(),
   referenceId: uuid("reference_id"),
-  amountPi: doublePrecision("amount_pi").notNull(),
+  amountPi: piAmount("amount_pi", 7).notNull(),
   memo: varchar({ length: 255 }).notNull(),
   status: varchar({ length: 20 })
     .$type<"CREATED" | "APPROVED" | "COMPLETED" | "CANCELLED" | "FAILED">()
@@ -207,10 +222,12 @@ export const payments = pgTable("payments", {
     .default("CREATED"),
   piPaymentId: varchar("pi_payment_id", { length: 255 }).unique(),
   txid: varchar({ length: 255 }),
-  // What the amount on this row represents. AGREED_FARE is the fare the rider
-  // offered and the captain accepted; it is only ever opened after the ride ends
-  // (or at acceptance when RIDE_PAYMENT_TIMING=AT_ACCEPTANCE).
-  basis: varchar({ length: 20 }).$type<"AGREED_FARE">(),
+  // What the amount means. 'AGREED_FARE' is the fare the rider offered and the
+  // captain accepted (plus any tip); it is only ever opened after the ride ends.
+  // Written by the API on every RIDE payment and enforced by the
+  // payments_ride_basis_chk constraint, so a ride payment can never be recorded
+  // without it. text, because that is what the migration creates.
+  basis: text().$type<"AGREED_FARE">(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

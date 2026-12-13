@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { ordersAndRides, payments } from "../../db/schema.js";
 import { requireUser } from "../../server/auth.js";
-import { isRideCancelled, paymentTiming, ridePayableAmount } from "../../server/fare.js";
+import { isRideCancelled, paymentTiming, ridePayableAmount, toPiUnits } from "../../server/fare.js";
 import { HttpError, json, readJson, requireString, router } from "../../server/http.js";
 import {
   assertPaymentMatchesOrder,
@@ -42,6 +42,17 @@ async function findOwnPayment(userId: string, id: string) {
 }
 
 /**
+ * Exact Pi equality: both amounts are read at the 1/10000 scale and compared as
+ * integers, so a `numeric` string from the database ("1.2000") equals 1.2 and a
+ * one-unit difference (1.2001 vs 1.2) is never rounded away.
+ */
+function samePi(a: unknown, b: unknown): boolean {
+  const au = toPiUnits(a);
+  const bu = toPiUnits(b);
+  return au !== null && bu !== null && au === bu;
+}
+
+/**
  * Re-checks the ride right before Pi is told to approve or to complete a payment.
  * Without this a ride cancelled while the Pi sheet was open could still be paid.
  */
@@ -54,7 +65,7 @@ async function assertRideStillPayable(rideId: string, expectedAmountPi: number) 
   const payable = ridePayableAmount(ride, { paidPi: paid });
   // The amount on the payment row has to still be the amount this ride owes. If
   // anything changed, the old intent is dead and the app has to start over.
-  if (Math.abs(payable.amountPi - expectedAmountPi) > 1e-7) {
+  if (!samePi(payable.amountPi, expectedAmountPi)) {
     throw new HttpError(409, "The amount on this payment no longer matches the ride");
   }
   return ride;
@@ -119,7 +130,7 @@ export default router([
         .orderBy(desc(payments.createdAt))
         .limit(1);
       if (existing) {
-        if (Math.abs(existing.amountPi - payable.amountPi) <= 1e-7) {
+        if (samePi(existing.amountPi, payable.amountPi)) {
           return json({
             payment: paymentView(existing),
             amount: payableAmount(existing.amountPi),
@@ -134,19 +145,46 @@ export default router([
           .where(and(eq(payments.id, existing.id), ne(payments.status, "COMPLETED")));
       }
 
-      const [row] = await db
-        .insert(payments)
-        .values({
-          userId: user.id,
-          purpose: "RIDE",
-          referenceId: ride.id,
-          amountPi: payable.amountPi,
-          memo: rideMemo(ride.id),
-          status: "CREATED",
-          // Records what the number is: the fare both sides agreed to, plus any tip.
-          basis: "AGREED_FARE",
-        })
-        .returning();
+      let row: typeof payments.$inferSelect;
+      try {
+        [row] = await db
+          .insert(payments)
+          .values({
+            userId: user.id,
+            purpose: "RIDE",
+            referenceId: ride.id,
+            amountPi: payable.amountPi,
+            memo: rideMemo(ride.id),
+            status: "CREATED",
+            // Records what the number is: the fare both sides agreed to, plus any tip.
+            basis: "AGREED_FARE",
+          })
+          .returning();
+      } catch (err) {
+        // Two taps, one payment. The unique index is the real lock; a duplicate
+        // insert loses the race and gets the row that won instead of a 500.
+        if ((err as { code?: string }).code !== "23505") throw err;
+        const [winner] = await db
+          .select()
+          .from(payments)
+          .where(
+            and(
+              eq(payments.referenceId, referenceId),
+              eq(payments.purpose, "RIDE"),
+              inArray(payments.status, ["CREATED", "APPROVED"]),
+            ),
+          )
+          .orderBy(desc(payments.createdAt))
+          .limit(1);
+        if (!winner) throw err;
+        return json({
+          payment: paymentView(winner),
+          amount: payableAmount(winner.amountPi),
+          memo: winner.memo,
+          metadata: { dbPaymentId: winner.id },
+          settlement: payable,
+        });
+      }
 
       return json({
         payment: paymentView(row),
