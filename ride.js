@@ -163,7 +163,19 @@ function readFare() {
     if (!raw) return null;
     const value = Number(raw);
     if (!Number.isFinite(value) || value <= 0) return null;
+    // Same 1/10000 scale the server and the database use: the amount shown on the
+    // card is the amount stored, so the captain accepts exactly what he reads.
     return Math.round(value * 10000) / 10000;
+}
+
+/**
+ * An amount as it is stored: up to four decimals, trailing zeros dropped.
+ * "1.2345" stays 1.2345 instead of being shown as 1.23 and charged as 1.2345.
+ */
+function formatPi(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '';
+    return String(Math.round(n * 10000) / 10000);
 }
 
 function fareInBounds(fare) {
@@ -190,16 +202,16 @@ function render() {
 
     if (meta) {
         if (agreed !== null) {
-            meta.textContent = fill(t.agreedFare, { pi: agreed.toFixed(2) });
+            meta.textContent = fill(t.agreedFare, { pi: formatPi(agreed) });
         } else if (activeRide && Number(activeRide.offeredFarePi) > 0) {
-            meta.textContent = fill(t.yourOffer, { pi: Number(activeRide.offeredFarePi).toFixed(2) });
+            meta.textContent = fill(t.yourOffer, { pi: formatPi(activeRide.offeredFarePi) });
         } else {
             const parts = [];
             if (points.pickup && points.dropoff && points.distanceKm) {
                 parts.push(fill(t.distance, { km: points.distanceKm.toFixed(1) }));
             }
             parts.push(fare !== null && fareInBounds(fare)
-                ? fill(t.yourOffer.includes('{pi}') ? t.yourOffer : t.fareLabel, { pi: fare.toFixed(2), min: bounds.minPi, max: bounds.maxPi })
+                ? fill(t.yourOffer.includes('{pi}') ? t.yourOffer : t.fareLabel, { pi: formatPi(fare), min: bounds.minPi, max: bounds.maxPi })
                 : t.fareNoRoute);
             meta.textContent = parts.join(' · ');
         }

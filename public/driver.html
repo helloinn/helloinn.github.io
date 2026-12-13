@@ -460,7 +460,7 @@
 
             const amount = document.createElement('p');
             amount.style.cssText = 'font-size:1.5rem;font-weight:800;color:#FFCC00;margin-bottom:4px;font-variant-numeric:tabular-nums';
-            amount.textContent = Number.isFinite(fare) ? fare.toFixed(2) + ' Pi' : 'أجرة غير مقروءة';
+            amount.textContent = Number.isFinite(fare) ? formatPi(fare) + ' Pi' : 'أجرة غير مقروءة';
 
             const meta = document.createElement('p');
             meta.className = 'hint';
@@ -473,7 +473,7 @@
             const accept = document.createElement('button');
             accept.className = 'primary';
             accept.type = 'button';
-            accept.textContent = Number.isFinite(fare) ? 'أوافق على ' + fare.toFixed(2) + ' Pi' : 'أوافق';
+            accept.textContent = Number.isFinite(fare) ? 'أوافق على ' + formatPi(fare) + ' Pi' : 'أوافق';
             accept.disabled = !Number.isFinite(fare);
             accept.addEventListener('click', () => acceptOffer(offer.id, fare, accept));
 
@@ -510,6 +510,14 @@
         }
     }
 
+    // The exact amount, as stored: up to four decimals, trailing zeros dropped.
+    // The captain reads the same number the rider offered and the server compares.
+    function formatPi(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return '';
+        return String(Math.round(n * 10000) / 10000);
+    }
+
     async function acceptOffer(id, fare, button) {
         if (acceptingOfferId) return;
         acceptingOfferId = id;
@@ -523,7 +531,7 @@
             const agreed = Number(data.agreedFarePi);
             stopOffers();
             renderOffers([]);
-            status('offers-status', 'قبلت الرحلة بأجرة ' + (Number.isFinite(agreed) ? agreed.toFixed(2) : '') + ' Pi. الدفع بعد ما تخلص الرحلة.', '#4CAF50');
+            status('offers-status', 'قبلت الرحلة بأجرة ' + (Number.isFinite(agreed) ? formatPi(agreed) : '') + ' Pi. الدفع بعد ما تخلص الرحلة.', '#4CAF50');
         } catch (error) {
             if (error.message === 'signed_out') { showSignedOut(); return; }
             if (error.message === 'unavailable') {
