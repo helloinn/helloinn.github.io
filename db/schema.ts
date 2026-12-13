@@ -153,6 +153,12 @@ export const ordersAndRides = pgTable(
     dropoffLabel: varchar("dropoff_label", { length: 255 }),
     distanceKm: doublePrecision("distance_km").notNull().default(0),
     durationMin: doublePrecision("duration_min").notNull().default(0),
+    // The fare the rider names before requesting, and the amount the captain
+    // accepts. Once agreedAt is set the number is fixed for the whole ride:
+    // arriving at the destination makes it payable, it does not recalculate it.
+    offeredFarePi: doublePrecision("offered_fare_pi").notNull().default(0),
+    agreedFarePi: doublePrecision("agreed_fare_pi"),
+    agreedAt: timestamp("agreed_at", { withTimezone: true }),
     surgeMultiplier: doublePrecision("surge_multiplier").notNull().default(1),
     status: varchar({ length: 20 }).$type<JobStatus>().notNull().default("PENDING_PAYMENT"),
     items: jsonb().$type<OrderItem[]>(),
@@ -171,6 +177,10 @@ export const ordersAndRides = pgTable(
     paymentIdentifier: varchar("payment_identifier", { length: 255 }),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    // A cancelled ride is never charged, so the stamp is kept next to the status
+    // the payment gate reads.
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    cancellationReason: varchar("cancellation_reason", { length: 40 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -197,6 +207,10 @@ export const payments = pgTable("payments", {
     .default("CREATED"),
   piPaymentId: varchar("pi_payment_id", { length: 255 }).unique(),
   txid: varchar({ length: 255 }),
+  // What the amount on this row represents. AGREED_FARE is the fare the rider
+  // offered and the captain accepted; it is only ever opened after the ride ends
+  // (or at acceptance when RIDE_PAYMENT_TIMING=AT_ACCEPTANCE).
+  basis: varchar({ length: 20 }).$type<"AGREED_FARE">(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

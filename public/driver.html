@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxipic - صفحة السائق</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/taxipic-logo.svg">
+    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body {
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            color: #fff; min-height: 100vh; display: flex; justify-content: center;
+            align-items: flex-start; padding: 24px 0; overflow-x: hidden;
+        }
+        main { width: 92%; max-width: 480px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px; padding: 26px; backdrop-filter: blur(20px); }
+        h1 { font-size: 1.35rem; text-align: center; margin-bottom: 6px; }
+        .sub { text-align: center; font-size: 0.85rem; color: rgba(255,255,255,0.55); margin-bottom: 20px; line-height: 1.6; }
+        h2 { font-size: 1rem; margin: 22px 0 12px; color: #FFCC00; }
+        label { display: block; font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 6px; font-weight: 600; }
+        input, select { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px; padding: 13px; color: #fff; font-size: 0.95rem; outline: none; margin-bottom: 14px; }
+        input:focus, select:focus { border-color: #FFCC00; }
+        select option { background: #111; }
+        .hint { font-size: 0.75rem; color: rgba(255,255,255,0.45); margin: -8px 0 14px; }
+        button { width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: 0.2s; margin-bottom: 10px; }
+        button:disabled { opacity: 0.55; cursor: not-allowed; }
+        .primary { background: #FFCC00; color: #090a0f; }
+        .primary:hover:not(:disabled) { background: #E6B800; }
+        .ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+        .danger { background: rgba(255,77,77,0.15); color: #ff9d9d; border: 1px solid rgba(255,77,77,0.35); }
+        .status { text-align: center; font-size: 0.88rem; font-weight: 600; margin-top: 10px; line-height: 1.6; min-height: 1.2em; }
+        .driver-map { height: 220px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); margin: 12px 0; display: none; background: #111; }
+        .driver-map.on { display: block; }
+        .driver-map .leaflet-container { background: #111; }
+        .card { border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 16px; margin-bottom: 14px; background: rgba(0,0,0,0.15); }
+        .hidden { display: none !important; }
+        .online-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #666; margin-inline-end: 6px; }
+        .online-dot.on { background: #4CAF50; box-shadow: 0 0 8px #4CAF50; }
+        footer { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; font-size: 0.8rem; }
+        footer a { color: rgba(255,255,255,0.55); text-decoration: none; }
+        footer a:hover { color: #FFCC00; }
+        :focus-visible { outline: 2px solid #FFCC00; outline-offset: 3px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>صفحة سائق التاكسي</h1>
+    <p class="sub">سجّل دخولك، اكتب بيانات سيارتك كاملة، وشارك موقعك وقت ما تكون متصل. العميل بيشوف السيارات المتصلة فقط.</p>
+
+    <!-- ===== تسجيل الدخول ===== -->
+    <section id="signin-card" class="card">
+        <h2>تسجيل الدخول</h2>
+        <div id="pi-block">
+            <button class="primary" id="pi-signin">تسجيل الدخول عبر Pi</button>
+            <p class="hint">لازم تفتح الصفحة من متصفح Pi.</p>
+        </div>
+        <label for="email">البريد الإلكتروني</label>
+        <input type="email" id="email" autocomplete="email" placeholder="name@example.com">
+        <label for="password">كلمة المرور</label>
+        <input type="password" id="password" autocomplete="current-password" placeholder="كلمة المرور">
+        <button class="ghost" id="email-signin">تسجيل الدخول بالبريد</button>
+        <p class="status" id="signin-status" role="status" aria-live="polite"></p>
+        <p class="hint">ما عندك حساب سائق؟ <a href="/#register" style="color:#FFCC00">أنشئ حساب سائق</a> من الصفحة الرئيسية.</p>
+    </section>
+
+    <!-- ===== بيانات السيارة ===== -->
+    <section id="car-card" class="card hidden">
+        <h2>بيانات السيارة</h2>
+        <label for="transportType">نوع السيارة</label>
+        <select id="transportType">
+            <option value="CAR">سيارة</option>
+            <option value="MOTORCYCLE">دراجة نارية</option>
+            <option value="BICYCLE">دراجة هوائية</option>
+        </select>
+
+        <label for="modelInfo">الموديل</label>
+        <input type="text" id="modelInfo" maxlength="100" placeholder="مثال: Dacia Logan 2019">
+
+        <label for="color">اللون</label>
+        <input type="text" id="color" maxlength="40" placeholder="مثال: أبيض">
+
+        <label for="plateNumber">رقم اللوحة</label>
+        <input type="text" id="plateNumber" maxlength="50" placeholder="مثال: 123 تونس 4567">
+
+        <label for="licenseNumber">رقم رخصة السياقة</label>
+        <input type="text" id="licenseNumber" maxlength="80" placeholder="اختياري">
+
+        <button class="primary" id="save-car">حفظ بيانات السيارة</button>
+        <p class="status" id="car-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ===== الموقع ===== -->
+    <section id="location-card" class="card hidden">
+        <h2>موقعك وحالة الاتصال</h2>
+        <p class="sub" style="margin-bottom:12px"><span class="online-dot" id="online-dot"></span><span id="online-label">غير متصل</span></p>
+        <button class="ghost" id="show-map" type="button">أظهر موقعي على الخريطة وأكّده</button>
+        <div class="driver-map" id="driver-map" aria-label="خريطة لتأكيد موقعك"></div>
+        <p class="hint" id="map-hint" style="display:none">اضغط على الخريطة إذا كان موقعك غير دقيق، أو استعمل الزر مباشرة.</p>
+        <button class="primary" id="go-online">أنا متصل الآن وشارك موقعي</button>
+        <button class="danger" id="go-offline">إيقاف الاستقبال</button>
+        <p class="status" id="location-status" role="status" aria-live="polite"></p>
+        <p class="hint">موقعك ينبعث فقط وقت ما تكون متصل، وينتهي تلقائياً بعد ١٠ دقايق بدون تحديث.</p>
+    </section>
+
+    <!-- ===== عروض الرحلات (أجرة ثابتة) ===== -->
+    <section id="offers-card" class="card hidden">
+        <h2>عروض الرحلات</h2>
+        <p class="sub" style="margin-bottom:12px">الحريف هو اللي يحدد الأجرة، وأنت توافق على نفس المبلغ بالضبط. الدفع يصير بعد ما تخلص الرحلة.</p>
+        <div id="offers-list" aria-live="polite"></div>
+        <p class="status" id="offers-status" role="status" aria-live="polite"></p>
+        <p class="hint">العرض ينتهي بعد ١٥ ثانية. ما في زيادة ولا نقصان: المبلغ اللي تشوفه هو المبلغ اللي بيندفع.</p>
+    </section>
+
+    <button class="ghost hidden" id="signout">تسجيل الخروج</button>
+
+    <footer>
+        <a href="/">الصفحة الرئيسية</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
+    </footer>
+</main>
+
+<script>
+    // Self-contained on purpose: this file lives in public/ and is copied as-is,
+    // so it does not import bundled modules. The session token comes from the
+    // server (/api/auth/pi or /api/account/login) and is kept in sessionStorage.
+    const SESSION_KEY = 'taxipic_session';
+    const $ = (id) => document.getElementById(id);
+    const token = () => { try { return sessionStorage.getItem(SESSION_KEY); } catch { return null; } };
+    const saveToken = (value) => { try { value ? sessionStorage.setItem(SESSION_KEY, value) : sessionStorage.removeItem(SESSION_KEY); } catch {} };
+
+    function status(element, message, color) {
+        const el = $(element);
+        if (!el) return;
+        el.textContent = message;
+        el.style.color = color || '#FFCC00';
+    }
+
+    async function api(path, options = {}) {
+        const current = token();
+        if (!current) throw new Error('signed_out');
+        const headers = new Headers(options.headers || {});
+        headers.set('Authorization', 'Bearer ' + current);
+        if (options.body) headers.set('Content-Type', 'application/json');
+        const response = await fetch(path, { ...options, headers });
+        if (response.status === 401) { saveToken(null); throw new Error('signed_out'); }
+        if (response.status === 404 || response.status === 405) throw new Error('unavailable');
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'request_failed');
+        return data;
+    }
+
+    function showSignedIn(user) {
+        $('signin-card').classList.add('hidden');
+        $('signout').classList.remove('hidden');
+        if (user && user.role && user.role !== 'TAXI_CAPTAIN') {
+            status('car-status', 'هذا الحساب مسجّل كعميل، ما بيقدر يضيف سيارة. سجّل خروج وأنشئ حساب سائق.', '#ff9d9d');
+            $('car-card').classList.remove('hidden');
+            $('location-card').classList.remove('hidden');
+            $('save-car').disabled = true;
+            $('go-online').disabled = true;
+            // A rider account has no offers to accept.
+            $('offers-card').classList.add('hidden');
+            stopOffers();
+            return;
+        }
+        $('car-card').classList.remove('hidden');
+        $('location-card').classList.remove('hidden');
+        $('offers-card').classList.remove('hidden');
+        loadProfile();
+        // Offers are only ever shown to a signed-in captain; the server scopes them.
+        startOffers();
+    }
+
+    function showSignedOut() {
+        $('signin-card').classList.remove('hidden');
+        $('car-card').classList.add('hidden');
+        $('location-card').classList.add('hidden');
+        $('offers-card').classList.add('hidden');
+        $('signout').classList.add('hidden');
+        stopOffers();
+        const list = $('offers-list');
+        if (list) list.innerHTML = '';
+    }
+
+    async function loadProfile() {
+        try {
+            const data = await api('/api/driver/profile');
+            const vehicle = data.vehicle;
+            if (vehicle) {
+                $('transportType').value = vehicle.transportType || 'CAR';
+                $('modelInfo').value = vehicle.modelInfo || '';
+                $('color').value = vehicle.color || '';
+                $('plateNumber').value = vehicle.plateNumber || '';
+                $('licenseNumber').value = vehicle.licenseNumber || '';
+            }
+            const online = Boolean(data.status && data.status.isOnline);
+            $('online-dot').classList.toggle('on', online);
+            $('online-label').textContent = online ? 'متصل - موقعك ظاهر للعملاء' : 'غير متصل';
+        } catch (error) {
+            if (error.message === 'signed_out') showSignedOut();
+            else if (error.message === 'unavailable') status('location-status', 'خدمة السائق غير متاحة على هذه النسخة بعد.', '#FFCC00');
+            else status('location-status', 'تعذر تحميل بياناتك. أعد المحاولة.', '#ff9d9d');
+        }
+    }
+
+    // ---- Pi sign-in ----
+    $('pi-signin').addEventListener('click', async () => {
+        if (!window.Pi) { status('signin-status', 'افتح هذه الصفحة من متصفح Pi.', '#ff9d9d'); return; }
+        $('pi-signin').disabled = true;
+        status('signin-status', 'جارٍ تسجيل الدخول عبر Pi...');
+        try {
+            await window.Pi.init({ version: '2.0' });
+            const { accessToken } = await window.Pi.authenticate(['username'], () => {});
+            if (!accessToken) throw new Error('no_token');
+            const response = await fetch('/api/auth/pi', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ accessToken }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.sessionToken) throw new Error(data.error || 'pi_failed');
+            saveToken(data.sessionToken);
+            status('signin-status', 'تم تسجيل الدخول.', '#4CAF50');
+            showSignedIn(data.user);
+        } catch (error) {
+            status('signin-status', error.message === 'no_token' ? 'ما وصلنا رمز الدخول من Pi. جرّب مرة أخرى.' : 'تعذر تسجيل الدخول عبر Pi.', '#ff9d9d');
+        } finally {
+            $('pi-signin').disabled = false;
+        }
+    });
+
+    // ---- Email sign-in ----
+    $('email-signin').addEventListener('click', async () => {
+        const email = $('email').value.trim();
+        const password = $('password').value;
+        if (!email || !password) { status('signin-status', 'اكتب البريد وكلمة المرور.', '#ff9d9d'); return; }
+        $('email-signin').disabled = true;
+        status('signin-status', 'جارٍ تسجيل الدخول...');
+        try {
+            const response = await fetch('/api/account/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+            if (response.status === 404 || response.status === 405) {
+                status('signin-status', 'خدمة الحسابات غير متاحة على هذه النسخة بعد.', '#FFCC00');
+                return;
+            }
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) { status('signin-status', data.error || 'البريد أو كلمة المرور غير صحيحة.', '#ff9d9d'); return; }
+            saveToken(data.sessionToken);
+            $('password').value = '';
+            status('signin-status', 'تم تسجيل الدخول.', '#4CAF50');
+            showSignedIn(data.user);
+        } catch {
+            status('signin-status', 'تعذر الاتصال بالخادم. جرّب لاحقاً.', '#ff9d9d');
+        } finally {
+            $('email-signin').disabled = false;
+        }
+    });
+
+    // ---- Car details ----
+    $('save-car').addEventListener('click', async () => {
+        const modelInfo = $('modelInfo').value.trim();
+        if (!modelInfo) { status('car-status', 'اكتب موديل السيارة على الأقل.', '#ff9d9d'); return; }
+        $('save-car').disabled = true;
+        status('car-status', 'جارٍ الحفظ...');
+        try {
+            await api('/api/driver/profile', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    transportType: $('transportType').value,
+                    modelInfo,
+                    color: $('color').value.trim(),
+                    plateNumber: $('plateNumber').value.trim(),
+                    licenseNumber: $('licenseNumber').value.trim(),
+                }),
+            });
+            status('car-status', 'تم حفظ بيانات السيارة.', '#4CAF50');
+        } catch (error) {
+            if (error.message === 'signed_out') { showSignedOut(); return; }
+            if (error.message === 'unavailable') { status('car-status', 'خدمة السائق غير متاحة على هذه النسخة بعد.', '#FFCC00'); return; }
+            status('car-status', error.message === 'request_failed' ? 'تعذر الحفظ. أعد المحاولة.' : error.message, '#ff9d9d');
+        } finally {
+            $('save-car').disabled = false;
+        }
+    });
+
+    // ---- Location ----
+    function currentPosition() {
+        return new Promise((resolve, reject) => {
+            if (!navigator.geolocation) { reject(new Error('no_geolocation')); return; }
+            navigator.geolocation.getCurrentPosition(
+                (position) => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
+                (error) => reject(error),
+                { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+            );
+        });
+    }
+
+    $('go-online').addEventListener('click', async () => {
+        $('go-online').disabled = true;
+        status('location-status', 'جارٍ قراءة موقعك...');
+        try {
+            const point = chosenPoint || await currentPosition();
+            await api('/api/driver/location', {
+                method: 'PUT',
+                body: JSON.stringify({ location: point, isOnline: true }),
+            });
+            $('online-dot').classList.add('on');
+            $('online-label').textContent = 'متصل - موقعك ظاهر للعملاء';
+            status('location-status', 'أنت متصل الآن. حدّث الصفحة كل فترة حتى يبقى موقعك حديث.', '#4CAF50');
+        } catch (error) {
+            if (error.message === 'signed_out') { showSignedOut(); return; }
+            if (error.message === 'unavailable') { status('location-status', 'خدمة المواقع غير متاحة على هذه النسخة بعد.', '#FFCC00'); return; }
+            if (error && error.code === 1) { status('location-status', 'اسمح بالوصول للموقع من إعدادات المتصفح.', '#ff9d9d'); return; }
+            status('location-status', 'تعذر إرسال موقعك. جرّب في مكان مكشوف.', '#ff9d9d');
+        } finally {
+            $('go-online').disabled = false;
+        }
+    });
+
+    // ---- Location map (driver confirms the exact spot before going online) ----
+    // This page lives in public/ and is copied as-is, so it cannot read the
+    // build-time Google Maps key. It uses the free Leaflet/OpenStreetMap layer
+    // loaded from CDN, which is the same fallback the main app uses.
+    let chosenPoint = null;
+    let driverMap = null;
+    let driverMarker = null;
+
+    function loadLeaflet() {
+        if (window.L) return Promise.resolve(window.L);
+        return new Promise((resolve, reject) => {
+            const css = document.createElement('link');
+            css.rel = 'stylesheet';
+            css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+            document.head.appendChild(css);
+            const script = document.createElement('script');
+            script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+            script.async = true;
+            script.onload = () => resolve(window.L);
+            script.onerror = () => reject(new Error('map_unavailable'));
+            document.head.appendChild(script);
+        });
+    }
+
+    function paintMarker(L, point, zoom) {
+        if (!driverMap) return;
+        const latlng = [point.lat, point.lng];
+        if (!driverMarker) {
+            driverMarker = L.marker(latlng, { draggable: true }).addTo(driverMap);
+            driverMarker.on('dragend', () => {
+                const p = driverMarker.getLatLng();
+                chosenPoint = { lat: p.lat, lng: p.lng };
+                status('location-status', 'تم تصحيح الموقع. اضغط "أنا متصل الآن" لنشره.', '#FFCC00');
+            });
+            driverMap.on('click', (event) => {
+                driverMarker.setLatLng(event.latlng);
+                chosenPoint = { lat: event.latlng.lat, lng: event.latlng.lng };
+                status('location-status', 'تم تصحيح الموقع. اضغط "أنا متصل الآن" لنشره.', '#FFCC00');
+            });
+        } else {
+            driverMarker.setLatLng(latlng);
+        }
+        driverMap.setView(latlng, zoom || 15);
+    }
+
+    $('show-map').addEventListener('click', async () => {
+        $('show-map').disabled = true;
+        status('location-status', 'نجهّز الخريطة...');
+        try {
+            const L = await loadLeaflet();
+            const point = chosenPoint || await currentPosition();
+            chosenPoint = point;
+            $('driver-map').classList.add('on');
+            $('map-hint').style.display = 'block';
+            if (!driverMap) {
+                driverMap = L.map('driver-map', { zoomControl: true }).setView([point.lat, point.lng], 15);
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; OpenStreetMap &copy; CARTO',
+                    maxZoom: 19,
+                }).addTo(driverMap);
+            }
+            paintMarker(L, point, 15);
+            setTimeout(() => driverMap && driverMap.invalidateSize(), 60);
+            status('location-status', 'هذا موقعك الحالي. حرّك الدبوس إذا كان غير دقيق.', '#FFCC00');
+        } catch (error) {
+            if (error && error.code === 1) { status('location-status', 'اسمح بالوصول للموقع من إعدادات المتصفح.', '#ff9d9d'); return; }
+            if (error.message === 'map_unavailable') { status('location-status', 'تعذر تحميل الخريطة. استعمل زر "أنا متصل الآن" مباشرة.', '#ff9d9d'); return; }
+            status('location-status', 'تعذر قراءة موقعك. جرّب في مكان مكشوف.', '#ff9d9d');
+        } finally {
+            $('show-map').disabled = false;
+        }
+    });
+
+    $('go-offline').addEventListener('click', async () => {
+        $('go-offline').disabled = true;
+        try {
+            await api('/api/driver/status', { method: 'PUT', body: JSON.stringify({ isOnline: false }) });
+            $('online-dot').classList.remove('on');
+            $('online-label').textContent = 'غير متصل';
+            status('location-status', 'تم إيقاف الاستقبال. ما حدا بيشوف موقعك.', '#4CAF50');
+        } catch (error) {
+            if (error.message === 'signed_out') { showSignedOut(); return; }
+            status('location-status', 'تعذر إيقاف الاستقبال. أعد المحاولة.', '#ff9d9d');
+        } finally {
+            $('go-offline').disabled = false;
+        }
+    });
+
+    $('signout').addEventListener('click', async () => {
+        try {
+            await api('/api/account/logout', { method: 'POST' });
+        } catch {}
+        saveToken(null);
+        showSignedOut();
+        status('signin-status', 'تم تسجيل الخروج.', '#4CAF50');
+    });
+
+    // ===== عروض الرحلات (أجرة ثابتة) =====
+    // الحريف هو اللي يحدد الأجرة. الكارت يعرض نفس المبلغ، وقبول العرض يبعت المبلغ
+    // حرفياً كما هو، والخادم يرفض أي فرق. ما في زيادة ولا نقصان، والدفع بعد الاكتمال.
+    let offersTimer = null;
+    let acceptingOfferId = null;
+
+    function stopOffers() {
+        if (offersTimer) clearInterval(offersTimer);
+        offersTimer = null;
+    }
+
+    function startOffers() {
+        if (offersTimer) return;
+        loadOffers();
+        offersTimer = setInterval(() => {
+            if (!document.hidden && token()) loadOffers();
+        }, 5000);
+    }
+
+    function renderOffers(offers) {
+        const list = $('offers-list');
+        if (!list) return;
+        list.innerHTML = '';
+        for (const offer of offers) {
+            const fare = Number(offer.offeredFarePi);
+            const km = Number(offer.distanceKm);
+            const mins = Number(offer.durationMin);
+
+            const card = document.createElement('div');
+            card.className = 'offer';
+            card.style.cssText = 'border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px;margin-bottom:10px';
+
+            const amount = document.createElement('p');
+            amount.style.cssText = 'font-size:1.5rem;font-weight:800;color:#FFCC00;margin-bottom:4px;font-variant-numeric:tabular-nums';
+            amount.textContent = Number.isFinite(fare) ? fare.toFixed(2) + ' Pi' : 'أجرة غير مقروءة';
+
+            const meta = document.createElement('p');
+            meta.className = 'hint';
+            meta.textContent = [
+                Number.isFinite(km) && km > 0 ? km.toFixed(1) + ' كم' : null,
+                Number.isFinite(mins) && mins > 0 ? mins + ' دقيقة' : null,
+                offer.expiresInSeconds ? 'ينتهي بعد ' + offer.expiresInSeconds + ' ثانية' : null,
+            ].filter(Boolean).join(' · ');
+
+            const accept = document.createElement('button');
+            accept.className = 'primary';
+            accept.type = 'button';
+            accept.textContent = Number.isFinite(fare) ? 'أوافق على ' + fare.toFixed(2) + ' Pi' : 'أوافق';
+            accept.disabled = !Number.isFinite(fare);
+            accept.addEventListener('click', () => acceptOffer(offer.id, fare, accept));
+
+            const decline = document.createElement('button');
+            decline.className = 'ghost';
+            decline.type = 'button';
+            decline.textContent = 'تجاهل';
+            decline.addEventListener('click', () => declineOffer(offer.id, decline));
+
+            card.append(amount, meta, accept, decline);
+            list.append(card);
+        }
+    }
+
+    async function loadOffers() {
+        if (!token()) return;
+        try {
+            const data = await api('/api/driver/offers');
+            const offers = Array.isArray(data.offers) ? data.offers : [];
+            renderOffers(offers);
+            if (!offers.length) {
+                status('offers-status', 'ما في عروض هلق. خلّي استقبالك مفتوح ورح يوصلك أول طلب.', 'rgba(255,255,255,0.6)');
+            } else {
+                status('offers-status', '', '');
+            }
+        } catch (error) {
+            if (error.message === 'signed_out') { showSignedOut(); return; }
+            if (error.message === 'unavailable') {
+                status('offers-status', 'خدمة العروض غير متاحة على هذه النسخة بعد.', '#FFCC00');
+                stopOffers();
+                return;
+            }
+            status('offers-status', 'تعذر جلب العروض. نعيد المحاولة تلقائياً.', '#ff9d9d');
+        }
+    }
+
+    async function acceptOffer(id, fare, button) {
+        if (acceptingOfferId) return;
+        acceptingOfferId = id;
+        button.disabled = true;
+        status('offers-status', 'نأكد القبول...', '#FFCC00');
+        try {
+            const data = await api('/api/driver/offers/' + encodeURIComponent(id) + '/accept', {
+                method: 'POST',
+                body: JSON.stringify({ acceptedFarePi: fare }),
+            });
+            const agreed = Number(data.agreedFarePi);
+            stopOffers();
+            renderOffers([]);
+            status('offers-status', 'قبلت الرحلة بأجرة ' + (Number.isFinite(agreed) ? agreed.toFixed(2) : '') + ' Pi. الدفع بعد ما تخلص الرحلة.', '#4CAF50');
+        } catch (error) {
+            if (error.message === 'signed_out') { showSignedOut(); return; }
+            if (error.message === 'unavailable') {
+                status('offers-status', 'خدمة العروض غير متاحة على هذه النسخة بعد.', '#FFCC00');
+                return;
+            }
+            // 409 = the offer was taken or expired; reload instead of pretending.
+            status('offers-status', 'ما قدرنا نقبل: ' + error.message, '#ff9d9d');
+            loadOffers();
+        } finally {
+            acceptingOfferId = null;
+            button.disabled = false;
+        }
+    }
+
+    async function declineOffer(id, button) {
+        button.disabled = true;
+        try {
+            await api('/api/driver/offers/' + encodeURIComponent(id) + '/decline', { method: 'POST' });
+            status('offers-status', 'تجاهلنا العرض، ورح ينتقل لسائق تاني.', 'rgba(255,255,255,0.6)');
+            loadOffers();
+        } catch (error) {
+            if (error.message === 'signed_out') { showSignedOut(); return; }
+            status('offers-status', 'تعذر تجاهل العرض: ' + error.message, '#ff9d9d');
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    // Restore an existing session when the page opens.
+    if (token()) {
+        api('/api/account/me')
+            .then((data) => showSignedIn(data.user))
+            .catch(() => showSignedOut());
+    } else {
+        showSignedOut();
+    }
+</script>
+</body>
+</html>

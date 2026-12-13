@@ -1,5 +1,32 @@
-let sessionToken = null;
+// App session handling for the browser.
+//
+// The session token is only ever created by the server (POST /api/auth/pi or
+// POST /api/account/login). It is kept in sessionStorage so a page navigation
+// inside the same tab keeps the signed-in state, and it is never put in a URL.
+
+const STORAGE_KEY = 'taxipic_session';
 let signInPromise = null;
+
+export function getSessionToken() {
+    try {
+        return sessionStorage.getItem(STORAGE_KEY);
+    } catch {
+        return null;
+    }
+}
+
+export function setSessionToken(token) {
+    try {
+        if (token) sessionStorage.setItem(STORAGE_KEY, token);
+        else sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+        // Private mode without storage: the session simply lasts for this page only.
+    }
+}
+
+export function clearSession() {
+    setSessionToken(null);
+}
 
 export function signInWithPi(pi = window.Pi, request = fetch) {
     if (signInPromise) return signInPromise;
@@ -16,7 +43,7 @@ export function signInWithPi(pi = window.Pi, request = fetch) {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Pi sign-in failed. Please try again.');
         if (!result.sessionToken || !result.user?.username) throw new Error('Invalid sign-in response.');
-        sessionToken = result.sessionToken;
+        setSessionToken(result.sessionToken);
         return result.user;
     })().finally(() => { signInPromise = null; });
     return signInPromise;
@@ -28,10 +55,11 @@ function onIncompletePaymentFound() {
 
 // API authorization uses only the app session issued after server verification.
 export function authenticatedFetch(url, options = {}) {
-    if (!sessionToken) throw new Error('Please sign in first.');
+    const token = getSessionToken();
+    if (!token) throw new Error('Please sign in first.');
     const target = new URL(url, window.location.origin);
     if (target.origin !== window.location.origin) throw new Error('Invalid API origin.');
     const headers = new Headers(options.headers);
-    headers.set('Authorization', `Bearer ${sessionToken}`);
+    headers.set('Authorization', `Bearer ${token}`);
     return fetch(target, { ...options, headers });
 }

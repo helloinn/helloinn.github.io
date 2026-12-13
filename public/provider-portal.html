@@ -41,6 +41,12 @@ header{padding:24px clamp(16px,4vw,48px);display:flex;justify-content:space-betw
 <section class="panel wide"><h2>عناصر القائمة المنشورة</h2><div id="items"><p class="muted">سجّل الدخول وحمّل بيانات نشاطك.</p></div></section>
 </div>
 </main>
+<footer style="text-align:center;font-size:.85rem;padding:18px 12px 28px;color:rgba(255,255,255,.6)">
+  <a href="/" style="color:#FFCC00;margin:0 8px">الصفحة الرئيسية</a>
+  <a href="/driver.html" style="color:#FFCC00;margin:0 8px">صفحة السائق</a>
+  <a href="/privacy.html" style="color:#FFCC00;margin:0 8px">سياسة الخصوصية</a>
+  <a href="/terms.html" style="color:#FFCC00;margin:0 8px">شروط الاستخدام</a>
+</footer>
 <script>
 const $=id=>document.getElementById(id);let sessionToken=null,profile=null,items=[];
 const types={RESTAURANT:["restaurant","قالب المطاعم: وجبات رئيسية، مقبلات، مشروبات، أحجام وإضافات.","PRODUCT","الوجبة أو الصنف"],SUPERMARKET:["supermarket","قالب السوبرماركت: أقسام السلع، العلامة التجارية، العبوة والمخزون.","PRODUCT","اسم السلعة"],GROCERY:["grocery","قالب البقالة: خضار وفواكه وألبان ومعلبات ومواد يومية.","PRODUCT","اسم السلعة"],JUICE_SHOP:["juice-bar","قالب العصائر: فواكه، أحجام، سكر، ثلج وإضافات.","PRODUCT","اسم العصير"],BAKERY:["bakery","قالب المخبز: مخبوزات، حلويات، أحجام وطلبات مسبقة.","PRODUCT","اسم المخبوز"],PHARMACY:["pharmacy","قالب الصيدلية: منتجات مصنفة؛ لا تعرض أدوية مقيدة دون الترخيص والتحقق المناسب.","PRODUCT","اسم المنتج"],FASHION:["fashion","قالب الأزياء: مقاسات، ألوان، خامات ومجموعات.","PRODUCT","اسم المنتج"],ELECTRONICS:["electronics","قالب الإلكترونيات: ماركة، موديل، ضمان ومواصفات.","PRODUCT","اسم الجهاز"],BEAUTY_SALON:["salon","قالب الصالون: خدمات، مدة الجلسة، الموظف والمواعيد.","SERVICE","اسم الخدمة"],BARBER:["barber","قالب الحلاقة: أنواع الحلاقة، مدة الخدمة والمواعيد.","SERVICE","اسم الخدمة"],LAUNDRY:["laundry","قالب المغسلة: نوع القطعة، طريقة التنظيف، مدة التسليم.","SERVICE","اسم الخدمة"],HOME_SERVICES:["home-services","قالب الخدمات المنزلية: نوع الخدمة، مدة التنفيذ، زيارة منزلية.","SERVICE","اسم الخدمة"],AUTO_SERVICE:["auto-service","قالب السيارات: صيانة، فحص، قطع غيار ومواعيد.","SERVICE","اسم الخدمة أو القطعة"],FLOWERS:["florist","قالب الزهور والهدايا: باقات، مناسبات وتخصيص.","PRODUCT","اسم الباقة"],BOOKSTORE:["bookstore","قالب الكتب والقرطاسية: فئة، مؤلف، إصدار ومخزون.","PRODUCT","اسم الكتاب أو المنتج"],OTHER:["general","قالب عام قابل للتخصيص للمنتجات والخدمات.","PRODUCT","اسم العنصر"]};
