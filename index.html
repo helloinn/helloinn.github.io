@@ -7,22 +7,14 @@
     <meta name="description" content="Taxipic - ride-hailing, food delivery and merchant super app for the Pi Network">
     <link rel="icon" href="/taxipic-logo.svg">
     <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-    
+
     <!-- Polices Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    
+
     <!-- FontAwesome pour les icônes -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- IMPORTATION DE EMAILJS -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <script type="text/javascript">
-       (function(){
-          emailjs.init("qpFqoExr3hVCfHkIs"); 
-       })();
-    </script>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', 'Inter', sans-serif; }
@@ -30,7 +22,8 @@
         body {
             background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
             display: flex; justify-content: center; align-items: center;
-            min-height: 100vh; color: #fff; overflow: hidden; position: relative;
+            min-height: 100vh; color: #fff; overflow-x: hidden; position: relative;
+            padding: 24px 0;
         }
 
         .bg-glow {
@@ -48,9 +41,9 @@
         }
 
         /* Header & Languages */
-        .header-row { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .header-row { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 25px; }
         .language-menu { display: flex; gap: 10px; background: rgba(0, 0, 0, 0.2); padding: 6px 12px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.05); }
-        .lang-option { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; opacity: 0.5; transition: opacity 0.3s ease; }
+        .lang-option { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; opacity: 0.5; transition: opacity 0.3s ease; background: none; border: none; color: inherit; }
         .lang-option.active { opacity: 1; }
         .lang-option img { width: 22px; height: 15px; border-radius: 3px; object-fit: cover; }
         .lang-option span { font-size: 0.7rem; font-weight: 600; }
@@ -58,13 +51,14 @@
         /* Buttons */
         .btn-small { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; }
         .btn-small:hover { background: rgba(255, 255, 255, 0.2); }
-        
+
         .btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.3s ease; margin-bottom: 15px; }
-        
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
         /* BOUTONS JAUNES TAXI */
         .btn-primary { background: #FFCC00; color: #090a0f; }
         .btn-primary:hover { background: #E6B800; transform: translateY(-2px); }
-        
+
         .btn-pi { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; }
 
         /* Role Selector */
@@ -81,7 +75,7 @@
         /* Home View */
         .logo-area { text-align: center; margin: 10px 0 40px 0; }
         .logo-img { max-width: 250px; width: 100%; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4)); }
-        
+
         .search-bar { width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 16px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; }
         .search-bar:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 204, 0, 0.3); }
         .search-bar i { color: #FFCC00; font-size: 1.3rem; filter: drop-shadow(0 0 5px rgba(255, 204, 0, 0.4)); }
@@ -92,24 +86,46 @@
         .input-group { margin-bottom: 15px; }
         .input-group input { width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 14px; color: #fff; font-size: 1rem; outline: none; transition: border-color 0.3s; }
         .input-group input:focus { border-color: #FFCC00; }
-        
+        .field-hint { font-size: 0.78rem; color: rgba(255, 255, 255, 0.45); margin-top: 6px; padding: 0 4px; }
+
         .divider { text-align: center; margin: 10px 0 20px; position: relative; }
         .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 35%; height: 1px; background: rgba(255, 255, 255, 0.1); }
         .divider::before { right: 0; } .divider::after { left: 0; }
         .divider span { color: rgba(255, 255, 255, 0.5); font-size: 0.9rem; padding: 0 10px; font-weight: 500; }
-        
+
         .link-text { text-align: center; margin-top: 10px; font-size: 0.9rem; }
         .link-text a { color: #FFCC00; text-decoration: none; font-weight: 600; cursor: pointer; }
         .link-text a:hover { text-decoration: underline; }
 
+        /* Driver hint */
+        .driver-hint { background: rgba(255, 204, 0, 0.08); border: 1px solid rgba(255, 204, 0, 0.25); border-radius: 12px; padding: 12px 14px; font-size: 0.85rem; line-height: 1.6; color: rgba(255, 255, 255, 0.8); margin-bottom: 15px; }
+        .driver-hint a { color: #FFCC00; font-weight: 700; }
+
         /* Map */
         .map-wrapper { width: 100%; height: 280px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 15px; position: relative; }
-        #leaflet-map { width: 100%; height: 100%; background: #000; }
+        #taxipic-map { width: 100%; height: 100%; background: #000; }
+        .map-provider { font-size: 0.72rem; color: rgba(255, 255, 255, 0.45); margin: -6px 0 12px; text-align: center; }
+        .ride-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+        .point-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); color: #fff; font-size: 0.9rem; cursor: pointer; }
+        .point-row:hover, .point-row:focus-visible { border-color: rgba(255, 204, 0, 0.6); outline: none; }
+        .point-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+        .dot-pickup { background: #4CAF50; }
+        .dot-dropoff { background: #ff4d4d; }
+        .point-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .ride-meta { font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); margin: 0; text-align: center; }
         .taxi-marker { font-size: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); animation: bounce 2s infinite ease-in-out; }
         @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
         .hidden { display: none !important; }
-        .status-msg { text-align: center; font-size: 0.9rem; font-weight: 600; margin-top: 10px; padding: 0 10px;}
+        .status-msg { text-align: center; font-size: 0.9rem; font-weight: 600; margin-top: 10px; padding: 0 10px; line-height: 1.6; }
+
+        /* Footer */
+        .site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.8rem; }
+        .site-footer a { color: rgba(255, 255, 255, 0.55); text-decoration: none; }
+        .site-footer a:hover { color: #FFCC00; text-decoration: underline; }
+
+        /* Keyboard accessibility */
+        :focus-visible { outline: 2px solid #FFCC00; outline-offset: 3px; border-radius: 8px; }
     </style>
 </head>
 <body>
@@ -117,14 +133,14 @@
     <div class="bg-glow"></div>
 
     <main class="container">
-        
+
         <!-- HEADER PARTAGÉ -->
         <div class="header-row">
-            <div style="display:flex;gap:8px;align-items:center"><button class="btn-small" id="top-action-btn">تسجيل الدخول عبر Pi</button><a class="btn-small" href="/provider-portal.html" style="text-decoration:none;display:inline-flex;align-items:center">بوابة مزوّد الخدمة</a></div>
-            <div class="language-menu">
-                <div class="lang-option active"><img src="https://flagcdn.com/sa.svg" alt="AR"><span>AR</span></div>
-                <div class="lang-option"><img src="https://flagcdn.com/fr.svg" alt="FR"><span>FR</span></div>
-                <div class="lang-option"><img src="https://flagcdn.com/gb.svg" alt="EN"><span>EN</span></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn-small" id="top-action-btn">تسجيل الدخول عبر Pi</button><a class="btn-small" href="/provider-portal.html" style="text-decoration:none;display:inline-flex;align-items:center">بوابة مزوّد الخدمة</a></div>
+            <div class="language-menu" role="group" aria-label="Language">
+                <div class="lang-option active" role="button" tabindex="0" aria-pressed="true" data-lang="AR"><img src="https://flagcdn.com/sa.svg" alt="العربية"><span>AR</span></div>
+                <div class="lang-option" role="button" tabindex="0" aria-pressed="false" data-lang="FR"><img src="https://flagcdn.com/fr.svg" alt="Français"><span>FR</span></div>
+                <div class="lang-option" role="button" tabindex="0" aria-pressed="false" data-lang="EN"><img src="https://flagcdn.com/gb.svg" alt="English"><span>EN</span></div>
             </div>
         </div>
 
@@ -134,8 +150,8 @@
             <div class="logo-area">
                 <img src="/taxipic-logo.svg" alt="Taxipic Logo" class="logo-img">
             </div>
-            <div class="search-bar" id="open-map-btn">
-                <i class="fa-solid fa-magnifying-glass"></i>
+            <div class="search-bar" id="open-map-btn" role="button" tabindex="0" aria-label="بحث عن سيارة أجرة">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                 <span id="search-text-ui">بحث عن سيارة أجرة...</span>
             </div>
         </div>
@@ -144,170 +160,310 @@
         <div id="map-view" class="hidden">
             <h2 id="map-title">أين أنت؟</h2>
             <button class="btn btn-primary" id="locate-btn" style="display: flex; justify-content: center; gap: 10px; align-items: center;">
-                <i class="fa-solid fa-location-crosshairs"></i> <span id="locate-text">تحديد موقعي</span>
+                <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> <span id="locate-text">تحديد موقعي</span>
             </button>
-            <div class="map-wrapper"><div id="leaflet-map"></div></div>
-            <p id="map-status" class="status-msg"></p>
+            <div class="map-wrapper"><div id="taxipic-map"></div></div>
+            <p id="map-provider" class="map-provider" role="note"></p>
+            <p id="map-status" class="status-msg" role="status" aria-live="polite"></p>
+
+            <div class="ride-panel" id="ride-panel">
+                <button type="button" class="point-row" id="pickup-row" aria-label="تحديد نقطة الانطلاق">
+                    <span class="dot dot-pickup" aria-hidden="true"></span>
+                    <span class="point-text" id="pickup-text">نقطة الانطلاق</span>
+                </button>
+                <button type="button" class="point-row" id="dropoff-row" aria-label="تحديد الوجهة">
+                    <span class="dot dot-dropoff" aria-hidden="true"></span>
+                    <span class="point-text" id="dropoff-text">الوجهة</span>
+                </button>
+                <p class="ride-meta" id="ride-meta">حدد الوجهة وأجرتك باش تطلب الرحلة.</p>
+                <label class="fare-label" for="offered-fare" style="font-size:0.8rem;color:rgba(255,255,255,0.6);text-align:center">أجرتك (Pi)</label>
+                <div class="fare-row" style="display:flex;align-items:center;gap:8px">
+                    <input class="fare-input" id="offered-fare" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" placeholder="0.00" aria-describedby="fare-hint" style="flex:1;width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;color:#fff;font-size:1rem;text-align:center;font-variant-numeric:tabular-nums">
+                    <span class="fare-unit" style="color:#FFCC00;font-weight:700">Pi</span>
+                </div>
+                <p class="ride-meta" id="fare-hint">اكتب أجرتك. الأجرة النهائية هي اللي يوافق عليها السائق.</p>
+                <button class="btn btn-primary" id="request-ride-btn" disabled>اطلب الرحلة</button>
+                <p id="ride-status" class="status-msg" role="status" aria-live="polite"></p>
+                <button class="btn btn-pi hidden" id="pay-ride-btn">ادفع بـ Pi</button>
+                <button class="btn btn-pi hidden" id="cancel-ride-btn">إلغاء الطلب</button>
+            </div>
         </div>
 
         <!-- ================= VUE 3 : CONNEXION ================= -->
         <div id="login-view" class="hidden">
             <h2 id="login-title">تسجيل دخول المستخدم</h2>
-            
-            <div class="role-selector">
-                <button type="button" class="role-btn active" id="login-role-client">عميل</button>
-                <button type="button" class="role-btn" id="login-role-driver">سائق</button>
+
+            <div class="role-selector" role="group" aria-label="نوع الحساب">
+                <button type="button" class="role-btn active" id="login-role-client" aria-pressed="true">عميل</button>
+                <button type="button" class="role-btn" id="login-role-driver" aria-pressed="false">سائق</button>
             </div>
 
-            <div class="input-group"><input type="text" id="login-email" placeholder="البريد الإلكتروني أو رقم الهاتف"></div>
-            <div class="input-group"><input type="password" id="login-password" placeholder="كلمة المرور"></div>
-            
+            <div class="input-group"><input type="email" id="login-email" autocomplete="email" inputmode="email" placeholder="البريد الإلكتروني"></div>
+            <div class="input-group"><input type="password" id="login-password" autocomplete="current-password" placeholder="كلمة المرور"></div>
+
             <button class="btn btn-primary" id="login-btn">تسجيل الدخول</button>
-            <p id="login-status" class="status-msg"></p>
+            <p id="login-status" class="status-msg" role="status" aria-live="polite"></p>
 
             <div class="divider"><span id="login-or">أو</span></div>
             <button class="btn btn-pi" id="login-pi-btn">تسجيل الدخول عبر Pi</button>
-            <div class="link-text"><a id="go-to-register">ليس لديك حساب؟ إنشاء حساب</a></div>
+            <div class="link-text"><a id="go-to-register" href="#register">ليس لديك حساب؟ إنشاء حساب</a></div>
         </div>
 
         <!-- ================= VUE 4 : INSCRIPTION ================= -->
         <div id="register-view" class="hidden">
             <h2 id="register-title">إنشاء حساب جديد</h2>
 
-            <div class="role-selector">
-                <button type="button" class="role-btn active" id="register-role-client">عميل</button>
-                <button type="button" class="role-btn" id="register-role-driver">سائق</button>
+            <div class="role-selector" role="group" aria-label="نوع الحساب">
+                <button type="button" class="role-btn active" id="register-role-client" aria-pressed="true">عميل</button>
+                <button type="button" class="role-btn" id="register-role-driver" aria-pressed="false">سائق تاكسي</button>
             </div>
 
-            <div class="input-group"><input type="text" id="register-name" placeholder="الاسم الكامل"></div>
-            <div class="input-group"><input type="email" id="register-email" placeholder="البريد الإلكتروني أو رقم الهاتف"></div>
-            <div class="input-group"><input type="password" id="register-password" placeholder="كلمة المرور"></div>
-            
-            <button class="btn btn-primary" id="register-btn">إنشاء حساب</button>
-            <p id="register-status" class="status-msg"></p>
+            <p id="driver-hint" class="driver-hint hidden">
+                <span id="driver-hint-text">بعد إنشاء حساب السائق، كمّل بيانات سيارتك (النوع والموديل واللون ورقم اللوحة) وموقعك من صفحة السائق.</span>
+                <a href="/driver.html" id="driver-hint-link">صفحة السائق</a>
+            </p>
 
-            <div class="link-text"><a id="go-to-login">لديك حساب بالفعل؟ تسجيل الدخول</a></div>
+            <div class="input-group"><input type="text" id="register-name" autocomplete="name" placeholder="الاسم الكامل"></div>
+            <div class="input-group">
+                <input type="email" id="register-email" autocomplete="email" inputmode="email" placeholder="البريد الإلكتروني">
+                <p class="field-hint" id="register-email-hint">بنبعت عليه إيميل تأكيد التسجيل.</p>
+            </div>
+            <div class="input-group">
+                <input type="password" id="register-password" autocomplete="new-password" minlength="8" placeholder="كلمة المرور (٨ أحرف على الأقل)">
+            </div>
+
+            <button class="btn btn-primary" id="register-btn">إنشاء حساب</button>
+            <p id="register-status" class="status-msg" role="status" aria-live="polite"></p>
+
+            <div class="link-text"><a id="go-to-login" href="#login">لديك حساب بالفعل؟ تسجيل الدخول</a></div>
         </div>
+
+        <footer class="site-footer">
+            <a href="/privacy.html" id="footer-privacy">سياسة الخصوصية</a>
+            <a href="/terms.html" id="footer-terms">شروط الاستخدام</a>
+            <a href="/driver.html" id="footer-driver">صفحة السائق</a>
+        </footer>
 
     </main>
 
-    <script>
+    <script type="module">
+        import { setSessionToken } from './pi-auth.js';
+
         const translations = {
             'AR': {
                 topActionHome: 'تسجيل الدخول عبر Pi', topActionBack: '➔ رجوع', search: 'بحث عن سيارة أجرة...',
-                loginTitle: 'تسجيل دخول المستخدم', emailPlaceholder: 'البريد الإلكتروني أو رقم الهاتف', passwordPlaceholder: 'كلمة المرور', 
+                loginTitle: 'تسجيل دخول المستخدم', emailPlaceholder: 'البريد الإلكتروني', passwordPlaceholder: 'كلمة المرور',
                 loginBtn: 'تسجيل الدخول', orText: 'أو', piBtn: 'تسجيل الدخول عبر Pi', goToRegister: 'ليس لديك حساب؟ إنشاء حساب',
                 registerTitle: 'إنشاء حساب جديد', namePlaceholder: 'الاسم الكامل', registerBtn: 'إنشاء حساب', goToLogin: 'لديك حساب بالفعل؟ تسجيل الدخول',
-                mapTitle: 'أين أنت؟', locateBtn: 'تحديد موقعي', mapStatusLocating: 'جاري البحث عن موقعك...', mapStatusFound: 'تم تحديد موقعك! سيارات الأجرة متاحة.',
-                errEmpty: 'يرجى ملء جميع الحقول.', statusSending: 'جاري إنشاء الحساب...', statusSuccess: 'تم إنشاء الحساب! تحقق من بريدك.', statusError: 'حدث خطأ. حاول مرة أخرى.',
-                roleClient: 'عميل', roleDriver: 'سائق', loginDevMsg: 'تسجيل الدخول غير متاح حاليا',
+                mapTitle: 'أين أنت؟', locateBtn: 'تحديد موقعي', mapStatusLocating: 'جاري البحث عن موقعك...', mapStatusFound: 'تم تحديد موقعك.',
+                errEmpty: 'يرجى ملء جميع الحقول.', statusSending: 'جاري إنشاء الحساب...', statusSuccess: 'تم إنشاء الحساب!',
+                statusError: 'حدث خطأ. حاول مرة أخرى.',
+                roleClient: 'عميل', roleDriver: 'سائق تاكسي', loginDevMsg: 'تسجيل الدخول غير متاح حاليا',
+                emailInvalid: 'اكتب بريداً إلكترونياً صحيحاً.',
+                passwordShort: 'كلمة المرور يجب أن تكون ٨ أحرف على الأقل.',
+                emailSent: 'تم إنشاء حسابك، وبعتنالك إيميل تأكيد على',
+                emailNotSent: 'تم إنشاء حسابك، لكن إرسال البريد غير مُهيّأ على هذه النسخة فما وصلك إيميل تأكيد. حسابك يعمل وتقدر تسجّل الدخول.',
+                serviceUnavailable: 'خدمة الحسابات غير متاحة على هذه النسخة بعد. جرّب لاحقاً أو سجّل الدخول عبر Pi.',
+                loginOk: 'تم تسجيل الدخول:',
+                loginFailed: 'البريد أو كلمة المرور غير صحيحة.',
+                driverHint: 'بعد إنشاء حساب السائق، كمّل بيانات سيارتك (النوع والموديل واللون ورقم اللوحة) وموقعك من صفحة السائق.',
+                driverHintLink: 'صفحة السائق',
+                emailHint: 'بنبعت عليه إيميل تأكيد التسجيل.',
+                footerPrivacy: 'سياسة الخصوصية', footerTerms: 'شروط الاستخدام', footerDriver: 'صفحة السائق',
                 dir: 'rtl'
             },
             'FR': {
                 topActionHome: 'Connexion Pi', topActionBack: '➔ Retour', search: 'Chercher un taxi...',
-                loginTitle: 'Accès Utilisateur', emailPlaceholder: 'E-mail ou Numéro', passwordPlaceholder: 'Mot de passe', 
+                loginTitle: 'Accès Utilisateur', emailPlaceholder: 'E-mail', passwordPlaceholder: 'Mot de passe',
                 loginBtn: 'Se connecter', orText: 'OU', piBtn: 'Connexion Pi', goToRegister: 'Pas de compte ? Créer un compte',
                 registerTitle: 'Créer un compte', namePlaceholder: 'Nom complet', registerBtn: 'S\'inscrire', goToLogin: 'Déjà un compte ? Se connecter',
-                mapTitle: 'Où êtes-vous ?', locateBtn: 'Détecter ma position', mapStatusLocating: 'Recherche de votre position...', mapStatusFound: 'Position trouvée ! Taxis disponibles.',
-                errEmpty: 'Veuillez remplir tous les champs.', statusSending: 'Création en cours...', statusSuccess: 'Compte créé ! Vérifiez votre e-mail.', statusError: 'Une erreur est survenue.',
-                roleClient: 'Client', roleDriver: 'Conducteur', loginDevMsg: 'Connexion en cours de configuration',
+                mapTitle: 'Où êtes-vous ?', locateBtn: 'Détecter ma position', mapStatusLocating: 'Recherche de votre position...', mapStatusFound: 'Position détectée.',
+                errEmpty: 'Veuillez remplir tous les champs.', statusSending: 'Création en cours...', statusSuccess: 'Compte créé !',
+                statusError: 'Une erreur est survenue.',
+                roleClient: 'Client', roleDriver: 'Chauffeur de taxi', loginDevMsg: 'Connexion en cours de configuration',
+                emailInvalid: 'Entrez une adresse e-mail valide.',
+                passwordShort: 'Le mot de passe doit contenir au moins 8 caractères.',
+                emailSent: 'Compte créé. Un e-mail de confirmation a été envoyé à',
+                emailNotSent: "Compte créé, mais l'envoi d'e-mails n'est pas configuré sur cette version : aucun e-mail de confirmation n'a été envoyé. Votre compte fonctionne.",
+                serviceUnavailable: "Le service de comptes n'est pas disponible sur cette version. Réessayez plus tard ou connectez-vous avec Pi.",
+                loginOk: 'Connecté :',
+                loginFailed: 'E-mail ou mot de passe incorrect.',
+                driverHint: 'Après la création du compte chauffeur, complétez les infos de votre voiture (type, modèle, couleur, plaque) et votre position sur la page chauffeur.',
+                driverHintLink: 'Page chauffeur',
+                emailHint: 'Nous y enverrons la confirmation d\'inscription.',
+                footerPrivacy: 'Confidentialité', footerTerms: 'Conditions', footerDriver: 'Page chauffeur',
                 dir: 'ltr'
             },
             'EN': {
                 topActionHome: 'Pi Sign-In', topActionBack: '➔ Back', search: 'Search for a taxi...',
-                loginTitle: 'User Access', emailPlaceholder: 'Email or Phone Number', passwordPlaceholder: 'Password', 
+                loginTitle: 'User Access', emailPlaceholder: 'Email', passwordPlaceholder: 'Password',
                 loginBtn: 'Login', orText: 'OR', piBtn: 'Pi Sign-In', goToRegister: 'Don\'t have an account? Sign up',
                 registerTitle: 'Create an Account', namePlaceholder: 'Full Name', registerBtn: 'Sign Up', goToLogin: 'Already have an account? Login',
-                mapTitle: 'Where are you?', locateBtn: 'Detect my location', mapStatusLocating: 'Locating you...', mapStatusFound: 'Location found! Cabs available.',
-                errEmpty: 'Please fill in all fields.', statusSending: 'Creating account...', statusSuccess: 'Account created! Check your email.', statusError: 'An error occurred.',
-                roleClient: 'Client', roleDriver: 'Driver', loginDevMsg: 'Login currently unavailable',
+                mapTitle: 'Where are you?', locateBtn: 'Detect my location', mapStatusLocating: 'Locating you...', mapStatusFound: 'Location found.',
+                errEmpty: 'Please fill in all fields.', statusSending: 'Creating account...', statusSuccess: 'Account created!',
+                statusError: 'An error occurred.',
+                roleClient: 'Client', roleDriver: 'Taxi driver', loginDevMsg: 'Login currently unavailable',
+                emailInvalid: 'Enter a valid email address.',
+                passwordShort: 'Password must be at least 8 characters.',
+                emailSent: 'Account created. A confirmation email was sent to',
+                emailNotSent: 'Account created, but email delivery is not configured on this version, so no confirmation email was sent. Your account works.',
+                serviceUnavailable: 'The account service is not available on this version yet. Try again later or sign in with Pi.',
+                loginOk: 'Signed in:',
+                loginFailed: 'Wrong email or password.',
+                driverHint: 'After creating your driver account, complete your car details (type, model, colour, plate) and your location on the driver page.',
+                driverHintLink: 'Driver page',
+                emailHint: 'We send the signup confirmation there.',
+                footerPrivacy: 'Privacy', footerTerms: 'Terms', footerDriver: 'Driver page',
                 dir: 'ltr'
             }
         };
 
         let currentLang = 'AR';
         let currentView = 'home';
-        let currentRole = 'Client'; 
+        // Canonical role values, identical to the database enum (db/schema.ts).
+        let currentRole = 'CUSTOMER';
 
         const htmlTag = document.documentElement;
-        const langOptions = document.querySelectorAll('.lang-option');
+        const langOptions = Array.from(document.querySelectorAll('.lang-option'));
         const views = { home: document.getElementById('home-view'), login: document.getElementById('login-view'), register: document.getElementById('register-view'), map: document.getElementById('map-view') };
         const topActionBtn = document.getElementById('top-action-btn');
+        const registerStatus = document.getElementById('register-status');
+        const loginStatus = document.getElementById('login-status');
 
-        // La carte (Leaflet + GPS haute précision) est gérée par map.js.
+        function showStatus(element, message, color) {
+            if (!element) return;
+            element.innerText = message;
+            element.style.color = color;
+        }
+
+        function setBusy(button, busy) {
+            if (button) button.disabled = busy;
+        }
+
+        const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(value);
 
         // --- BOUTONS DE RÔLES ---
         function setupRoleToggle(clientBtnId, driverBtnId) {
             const clientBtn = document.getElementById(clientBtnId);
             const driverBtn = document.getElementById(driverBtnId);
+            if (!clientBtn || !driverBtn) return;
             clientBtn.addEventListener('click', (e) => {
-                e.preventDefault(); clientBtn.classList.add('active'); driverBtn.classList.remove('active'); currentRole = 'Client';
+                e.preventDefault(); clientBtn.classList.add('active'); driverBtn.classList.remove('active');
+                clientBtn.setAttribute('aria-pressed', 'true'); driverBtn.setAttribute('aria-pressed', 'false');
+                currentRole = 'CUSTOMER';
+                updateDriverHint();
             });
             driverBtn.addEventListener('click', (e) => {
-                e.preventDefault(); driverBtn.classList.add('active'); clientBtn.classList.remove('active'); currentRole = 'Conducteur';
+                e.preventDefault(); driverBtn.classList.add('active'); clientBtn.classList.remove('active');
+                driverBtn.setAttribute('aria-pressed', 'true'); clientBtn.setAttribute('aria-pressed', 'false');
+                currentRole = 'TAXI_CAPTAIN';
+                updateDriverHint();
             });
         }
         setupRoleToggle('login-role-client', 'login-role-driver');
         setupRoleToggle('register-role-client', 'register-role-driver');
 
-        // --- BOUTON DE CONNEXION ---
-        document.getElementById('login-btn').addEventListener('click', function(e) {
+        function updateDriverHint() {
+            const hint = document.getElementById('driver-hint');
+            if (hint) hint.classList.toggle('hidden', currentRole !== 'TAXI_CAPTAIN');
+        }
+
+        // --- CONNEXION (real server session, no fake success) ---
+        document.getElementById('login-btn').addEventListener('click', async function(e) {
             e.preventDefault();
-            const email = document.getElementById('login-email').value;
+            const data = translations[currentLang];
+            const email = document.getElementById('login-email').value.trim();
             const pass = document.getElementById('login-password').value;
-            const statusMsg = document.getElementById('login-status');
-            
-            if(!email || !pass) {
-                statusMsg.innerText = translations[currentLang].errEmpty;
-                statusMsg.style.color = "#ff4d4d";
-            } else {
-                statusMsg.innerText = translations[currentLang].loginDevMsg;
-                statusMsg.style.color = "#FFCC00";
+            const button = document.getElementById('login-btn');
+
+            if (!email || !pass) { showStatus(loginStatus, data.errEmpty, '#ff4d4d'); return; }
+            if (!isEmail(email)) { showStatus(loginStatus, data.emailInvalid, '#ff4d4d'); return; }
+
+            setBusy(button, true);
+            showStatus(loginStatus, data.statusSending, '#FFCC00');
+            try {
+                const response = await fetch('/api/account/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password: pass }),
+                });
+                if (response.status === 404 || response.status === 405) {
+                    showStatus(loginStatus, data.serviceUnavailable, '#FFCC00');
+                    return;
+                }
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    showStatus(loginStatus, result.error || data.loginFailed, '#ff4d4d');
+                    return;
+                }
+                setSessionToken(result.sessionToken);
+                showStatus(loginStatus, `${data.loginOk} ${result.user?.username || email}`, '#4CAF50');
+                const sessionStatus = document.getElementById('pi-session-status');
+                if (sessionStatus) sessionStatus.innerText = `${data.loginOk} ${result.user?.username || email}`;
+                document.getElementById('login-password').value = '';
+            } catch {
+                showStatus(loginStatus, data.serviceUnavailable, '#FFCC00');
+            } finally {
+                setBusy(button, false);
             }
         });
 
-        // --- INSCRIPTION EMAILJS ---
-        document.getElementById('register-btn').addEventListener('click', function(e) {
+        // --- INSCRIPTION (server account + confirmation email) ---
+        document.getElementById('register-btn').addEventListener('click', async function(e) {
             e.preventDefault();
-            const name = document.getElementById('register-name').value;
-            const email = document.getElementById('register-email').value;
-            const password = document.getElementById('register-password').value;
-            const statusMsg = document.getElementById('register-status');
             const data = translations[currentLang];
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+            const button = document.getElementById('register-btn');
 
-            if(!name || !email || !password) {
-                statusMsg.innerText = data.errEmpty;
-                statusMsg.style.color = "#ff4d4d"; return;
-            }
+            if (!name || !email || !password) { showStatus(registerStatus, data.errEmpty, '#ff4d4d'); return; }
+            if (!isEmail(email)) { showStatus(registerStatus, data.emailInvalid, '#ff4d4d'); return; }
+            if (password.length < 8) { showStatus(registerStatus, data.passwordShort, '#ff4d4d'); return; }
 
-            statusMsg.innerText = data.statusSending; statusMsg.style.color = "#FFCC00";
-
-            const templateParams = {
-                user_name: name,
-                user_email: email,
-                user_role: currentRole
-            };
-
-            emailjs.send('service_ebeqht9', 'vt97o33', templateParams)
-                .then(function(response) {
-                    statusMsg.innerText = data.statusSuccess; statusMsg.style.color = "#4CAF50";
-                    document.getElementById('register-name').value = ''; 
-                    document.getElementById('register-email').value = ''; 
-                    document.getElementById('register-password').value = '';
-                }, function(error) {
-                    statusMsg.innerText = data.statusError; 
-                    statusMsg.style.color = "#ff4d4d"; 
-                    console.error("EmailJS Error:", error);
+            setBusy(button, true);
+            showStatus(registerStatus, data.statusSending, '#FFCC00');
+            try {
+                const response = await fetch('/api/account/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, role: currentRole }),
                 });
+                if (response.status === 404 || response.status === 405) {
+                    showStatus(registerStatus, data.serviceUnavailable, '#FFCC00');
+                    return;
+                }
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    showStatus(registerStatus, result.error || data.statusError, '#ff4d4d');
+                    return;
+                }
+                setSessionToken(result.sessionToken);
+                if (result.confirmationEmail && result.confirmationEmail.sent) {
+                    showStatus(registerStatus, `${data.emailSent} ${email}`, '#4CAF50');
+                } else {
+                    showStatus(registerStatus, data.emailNotSent, '#FFCC00');
+                }
+                document.getElementById('register-name').value = '';
+                document.getElementById('register-email').value = '';
+                document.getElementById('register-password').value = '';
+            } catch {
+                showStatus(registerStatus, data.serviceUnavailable, '#FFCC00');
+            } finally {
+                setBusy(button, false);
+            }
         });
 
         // --- NAVIGATION ET TRADUCTION ---
         function switchView(viewName) {
             currentView = viewName;
-            Object.values(views).forEach(v => v.classList.add('hidden')); views[viewName].classList.remove('hidden');
-            if (viewName === 'map') window.dispatchEvent(new CustomEvent('taxipic:show-map'));
-            document.querySelectorAll('.status-msg').forEach(el => el.innerText = ""); 
+            Object.values(views).forEach(v => v.classList.add('hidden'));
+            views[viewName].classList.remove('hidden');
+            document.querySelectorAll('.status-msg').forEach(el => el.innerText = '');
             updateText();
+            if (viewName === 'map') window.dispatchEvent(new CustomEvent('taxipic:show-map'));
+            const heading = views[viewName].querySelector('h2');
+            if (heading) heading.setAttribute('tabindex', '-1');
         }
 
         function updateText() {
@@ -334,21 +490,56 @@
             document.getElementById('register-role-driver').innerText = data.roleDriver;
             document.getElementById('map-title').innerText = data.mapTitle;
             document.getElementById('locate-text').innerText = data.locateBtn;
+            document.getElementById('register-email-hint').innerText = data.emailHint;
+            document.getElementById('driver-hint-text').innerText = data.driverHint;
+            document.getElementById('driver-hint-link').innerText = data.driverHintLink;
+            document.getElementById('footer-privacy').innerText = data.footerPrivacy;
+            document.getElementById('footer-terms').innerText = data.footerTerms;
+            document.getElementById('footer-driver').innerText = data.footerDriver;
+        }
+
+        function selectLanguage(option) {
+            langOptions.forEach(opt => {
+                opt.classList.remove('active');
+                opt.setAttribute('aria-pressed', 'false');
+            });
+            option.classList.add('active');
+            option.setAttribute('aria-pressed', 'true');
+            currentLang = option.dataset.lang || 'AR';
+            updateText();
         }
 
         langOptions.forEach(option => {
-            option.addEventListener('click', function() {
-                langOptions.forEach(opt => opt.classList.remove('active')); this.classList.add('active');
-                currentLang = this.querySelector('span').innerText; updateText();
+            option.addEventListener('click', function() { selectLanguage(this); });
+            option.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectLanguage(this); }
             });
         });
 
         topActionBtn.addEventListener('click', function() { if (currentView === 'home') switchView('login'); else switchView('home'); });
-        document.getElementById('open-map-btn').addEventListener('click', () => switchView('map'));
-        document.getElementById('go-to-register').addEventListener('click', () => switchView('register'));
-        document.getElementById('go-to-login').addEventListener('click', () => switchView('login'));
+
+        const openMapBtn = document.getElementById('open-map-btn');
+        openMapBtn.addEventListener('click', () => switchView('map'));
+        openMapBtn.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('map'); }
+        });
+
+        document.getElementById('go-to-register').addEventListener('click', (event) => { event.preventDefault(); switchView('register'); });
+        document.getElementById('go-to-login').addEventListener('click', (event) => { event.preventDefault(); switchView('login'); });
+
+        updateText();
+        updateDriverHint();
+
+        // Deep links: /#register, /#login and /#map (the driver page links here).
+        function applyHash() {
+            const target = (window.location.hash || '').replace('#', '').toLowerCase();
+            if (target === 'register' || target === 'login' || target === 'map') switchView(target);
+        }
+        applyHash();
+        window.addEventListener('hashchange', applyHash);
     </script>
     <script type="module" src="/pi-login.js"></script>
     <script type="module" src="/map.js"></script>
+    <script type="module" src="/ride.js"></script>
 </body>
 </html>

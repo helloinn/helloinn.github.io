@@ -77,7 +77,7 @@ Fill in each `____` field, then send this completed file to the Netlify agent.
 
 | # | Requirement | Your value |
 |---|---|---|
-| 7.1 | EmailJS service ID / template ID (allowed in CSP) | ____ |
+| 7.1 | Transactional email provider (Resend key + verified sender). Signup confirmation is sent server-side; EmailJS is no longer used | ____ |
 | 7.2 | Support email shown to users | ____ |
 
 ---

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxipic - سياسة الخصوصية</title>
+    <link rel="icon" href="/taxipic-logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%); color: #fff; min-height: 100vh;
+            display: flex; justify-content: center; align-items: flex-start; padding: 24px 0; overflow-x: hidden; }
+        main { width: 92%; max-width: 640px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px; padding: 26px; line-height: 1.9; }
+        h1 { font-size: 1.4rem; margin-bottom: 6px; }
+        h2 { font-size: 1.05rem; color: #FFCC00; margin: 22px 0 8px; }
+        p, li { font-size: 0.92rem; color: rgba(255,255,255,0.8); }
+        ul { padding-inline-start: 20px; }
+        .draft { background: rgba(255, 204, 0, 0.1); border: 1px solid rgba(255, 204, 0, 0.35); border-radius: 12px;
+            padding: 12px 14px; font-size: 0.85rem; margin: 16px 0; color: #FFE58F; }
+        .muted { font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-top: 6px; }
+        a { color: #FFCC00; }
+        footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; }
+        footer a { color: rgba(255,255,255,0.55); text-decoration: none; }
+        :focus-visible { outline: 2px solid #FFCC00; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>سياسة الخصوصية</h1>
+    <p class="muted">آخر تحديث: ١٢ ديسمبر ٢٠٢٦</p>
+
+    <p class="draft"><strong>مسودة:</strong> هذا النص كتبه فريق التطوير لتوضيح البيانات التي يجمعها Taxipic فعلياً في الكود الحالي. هو ليس مراجَعاً من محامٍ، ولازم مراجعة قانونية قبل اعتماده رسمياً في بلدك.</p>
+
+    <h2>١. مين إحنا</h2>
+    <p>Taxipic تطبيق للتنقل والتوصيل يعمل على شبكة Pi. هذه الصفحة تشرح أي بيانات نجمعها، وليش، ومع مين نشاركها.</p>
+
+    <h2>٢. البيانات اللي نجمعها</h2>
+    <ul>
+        <li><strong>بيانات الحساب:</strong> الاسم، البريد الإلكتروني، ونوع الحساب (عميل أو سائق تاكسي). كلمة المرور ما تنحفظ أبداً كنص: تنحفظ كبصمة مشفّرة (scrypt hash) وما نقدر نقرأها.</li>
+        <li><strong>تسجيل الدخول عبر Pi:</strong> إذا استعملت زر Pi، نستلم اسم المستخدم في Pi والتحقق منه عبر خوادم Pi. ما نستلم كلمة مرور Pi.</li>
+        <li><strong>بيانات السيارة (للسائقين فقط):</strong> نوع السيارة، الموديل، اللون، رقم اللوحة، ورقم رخصة السياقة إذا كتبته.</li>
+        <li><strong>الموقع الجغرافي:</strong> موقعك ينبعث للتطبيق وقت ما تضغط "أنا متصل الآن" في صفحة السائق. العميل يشوف موقع تقريبي (دقة حوالي ١٠٠ متر) ولا يشوف رقم لوحتك ولا اسمك الكامل. ولمّا تختار نقطة الانطلاق أو الوجهة، الإحداثيات تنحفظ مع طلب الرحلة.</li>
+        <li><strong>طلب الرحلة:</strong> نقطة الانطلاق، الوجهة، المسافة، والسعر التقديري، مربوطة بحسابك.</li>
+        <li><strong>بيانات تقنية:</strong> سجلّات الخادم الضرورية لتشغيل الخدمة وحمايتها.</li>
+    </ul>
+
+    <h2>٣. ليش نستعملها</h2>
+    <ul>
+        <li>إنشاء حسابك وتأكيد بريدك الإلكتروني.</li>
+        <li>توصيل العميل بأقرب سائق متصل.</li>
+        <li>حماية الخدمة من إساءة الاستخدام.</li>
+    </ul>
+
+    <h2>٤. مع مين نشاركها</h2>
+    <ul>
+        <li><strong>Pi Network:</strong> للتحقق من تسجيل الدخول عبر Pi.</li>
+        <li><strong>مزوّد البريد الإلكتروني:</strong> لإرسال إيميل تأكيد التسجيل فقط.</li>
+        <li><strong>مزوّد خرائط:</strong> إذا كان مفتاح Google Maps مفعّل، الخريطة تحمَّل من Google وتوصلها إحداثيات الشاشة (Google سياسة الخصوصية عندها: https://policies.google.com/privacy). وإذا ما كان مفعّل، نستعمل CARTO/OpenStreetMap.</li>
+    </ul>
+    <p>ما نبيع بياناتك، وما نشاركها لأغراض إعلانية.</p>
+
+    <h2>٥. مدة الحفظ وحقوقك</h2>
+    <p>نحفظ بيانات الحساب طالما الحساب موجود. تقدر تطلب حذف حسابك وبياناتك بالتواصل معنا، ونحذفها خلال مدة معقولة، مع الاحتفاظ بأي سجلات يفرضها القانون.</p>
+
+    <h2>٦. الأمان</h2>
+    <p>كلمات المرور مشفّرة، والاتصال بين التطبيق والخادم لازم يكون عبر HTTPS، والوصول لبيانات السائق محدود بحساب السائق نفسه.</p>
+
+    <h2>٧. الأطفال</h2>
+    <p>الخدمة غير موجهة لمن هم أقل من ١٨ سنة.</p>
+
+    <h2>٨. التواصل</h2>
+    <p>لأي سؤال عن الخصوصية أو لحذف حسابك، راسلنا على البريد المذكور في صفحة التطبيق الرسمية.</p>
+
+    <footer>
+        <a href="/">الصفحة الرئيسية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
+        <a href="/driver.html">صفحة السائق</a>
+    </footer>
+</main>
+</body>
+</html>
