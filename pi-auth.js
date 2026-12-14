@@ -28,12 +28,47 @@ export function clearSession() {
     setSessionToken(null);
 }
 
+const INIT_TIMEOUT_MS = 15000;
+const AUTH_TIMEOUT_MS = 60000;
+
+/** An error with a machine-readable code so the UI can pick the right message. */
+export class PiAuthError extends Error {
+    constructor(message, code) {
+        super(message);
+        this.name = 'PiAuthError';
+        this.code = code;
+    }
+}
+
+/** Is this page inside Pi Browser? window.Pi alone is not enough. */
+export function isPiBrowser(pi = typeof window === 'undefined' ? undefined : window.Pi) {
+    return !!pi && typeof pi.init === 'function' && typeof pi.authenticate === 'function';
+}
+
+/** Bound an SDK call: Pi Browser can leave the promise pending forever. */
+function withTimeout(promise, ms, code, message) {
+    let timer;
+    const guard = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new PiAuthError(message, code)), ms);
+    });
+    return Promise.race([Promise.resolve(promise), guard]).finally(() => clearTimeout(timer));
+}
+
 export function signInWithPi(pi = window.Pi, request = fetch) {
     if (signInPromise) return signInPromise;
     signInPromise = (async () => {
-        if (!pi) throw new Error('Open this app in Pi Browser to sign in.');
-        await pi.init({ version: '2.0' });
-        const { accessToken } = await pi.authenticate(['username'], onIncompletePaymentFound);
+        if (!isPiBrowser(pi)) {
+            throw new PiAuthError('Open this app in Pi Browser to sign in.', 'NOT_PI_BROWSER');
+        }
+        await withTimeout(pi.init({ version: '2.0' }), INIT_TIMEOUT_MS, 'INIT_TIMEOUT',
+            'Pi Browser did not answer. Close and reopen the app.');
+        const authResult = await withTimeout(
+            pi.authenticate(['username'], onIncompletePaymentFound),
+            AUTH_TIMEOUT_MS,
+            'AUTH_TIMEOUT',
+            'Pi sign-in timed out. Please try again.',
+        );
+        const { accessToken } = authResult || {};
         if (!accessToken) throw new Error('Pi did not provide an access token. Please try again.');
         const response = await request('/api/auth/pi', {
             method: 'POST',
