@@ -28,7 +28,7 @@ The Platform API host used by this code is `https://api.minepi.com`. The Stellar
 - [ ] User-to-App payment approve/complete/cancel flows tested with Test-Pi.
 - [ ] App-to-User flow tested with a dedicated Testnet wallet.
 - [ ] Payment retries and duplicate callbacks are safe and idempotent.
-- [ ] Provider onboarding, CRUD, template selection and cross-provider isolation tests pass.
+- [ ] Provider CRUD, template selection and cross-provider isolation tests pass.
 - [ ] Database migrations applied to a disposable Testnet database and verified.
 - [ ] `npm test`, `npm run build` and CI pass.
 - [ ] Logs, alerting, backup/restore and incident response are reviewed.
@@ -51,7 +51,7 @@ The Platform API host used by this code is `https://api.minepi.com`. The Stellar
 2. Take a restorable production database backup.
 3. Apply only reviewed, additive migrations to the production database.
 4. Deploy the reviewed commit to the production site.
-5. Verify health, static validation file, API authentication and provider portal.
+5. Verify health, static validation file and API authentication.
 6. Perform a low-value Mainnet transaction only with explicit operator authorization and a verified recipient.
 7. Confirm the Platform API state, Horizon transaction and application ledger agree.
 8. Monitor errors and balances before opening the release to all users.

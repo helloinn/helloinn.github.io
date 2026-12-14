@@ -48,8 +48,8 @@ If Vercel is still an intended deployment provider, a Vercel team administrator 
 - The latest Netlify Deploy Preview for the intended site is green.
 - The deployment log shows the expected commit SHA and successful build.
 - Redirect and header rule checks pass.
-- The generated `dist` output contains the main app, provider portal and public validation assets.
+- The generated `dist` output contains the main app and public validation assets.
 - The deployed provider API functions are present and respond as expected.
-- Pi Browser authentication and provider CRUD smoke tests pass against the preview environment.
+- Pi Browser authentication and provider API smoke tests pass against the preview environment.
 
 A green GitHub Actions run is not a substitute for a successful Netlify deployment.

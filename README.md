@@ -37,18 +37,10 @@ Taxipic is a Pi-enabled local services platform with customer, driver and mercha
 - **Pi payments** — server-side payment approval/completion and App-to-User payout support. Live payments require correctly configured network-specific credentials and wallets.
 - **Rewards and subscriptions** — XP, reputation and subscription foundations.
 
-## Provider portal
+## Provider API
 
-Open **https://taxipic.netlify.app/provider-portal.html** after the provider portal has been deployed, or run it locally through Netlify Dev.
+There is currently no provider registration or catalog screen in the app. Provider merchant capabilities stay available to the backend and any future client:
 
-Each provider can:
-1. Sign in using Pi Browser.
-2. Create or update one business profile.
-3. Select a business category and its matching catalog template.
-4. Maintain products or services, Pi prices, units, stock and availability.
-5. Manage only records owned by their authenticated account.
-
-Provider API routes:
 - `GET /api/provider/catalog`
 - `PUT /api/provider/profile`
 - `POST /api/provider/items`
@@ -103,7 +95,7 @@ Setup, in order:
 
 1. Google Cloud Console: create a project, enable **billing** (Google will not serve tiles without it), then enable **Maps JavaScript API** (and **Places API** if you want address search later).
 2. Credentials -> API key -> *Application restrictions* = **Websites**: `https://taxipic.netlify.app/*` and `http://localhost:5173/*`. *API restrictions* = only the two APIs above.
-3. Netlify -> Site configuration -> Environment variables -> `VITE_GOOGLE_MAPS_API_KEY = <your key>`, then redeploy (Vite inlines the value during the build, so a redeploy is required).
+3. Netlify -> Site configuration -> Environment variables -> `VITE_GOOGLE_MAPS_API_KEY=<your key>`, then redeploy (Vite inlines the value during the build, so a redeploy is required).
 4. Local: copy `.env.example` to `.env`, fill the value, `npm run build`.
 
 About the key: a Google Maps **browser** key is public by design, it ships in the JS bundle. That is not a leak to hide, it is a key to restrict by referrer and API. Do not put a server key, a service-account JSON or a Pi secret anywhere in the frontend.
@@ -163,7 +155,7 @@ Before applying a migration:
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f netlify/database/migrations/20261109094312_provider_marketplace.sql
 ```
 
-4. Verify the new columns and indexes, then run the provider portal smoke tests.
+4. Verify the new columns and indexes, then run the provider marketplace tests.
 5. Never apply a production migration using Testnet credentials or an unverified database URL.
 
 Do not manually edit an already-applied migration. Add a new numbered migration for subsequent schema changes.
@@ -209,7 +201,7 @@ See [Netlify and Vercel deployment troubleshooting](docs/DEPLOYMENT_CHECKS.md) f
 ## Developer test plan
 
 See:
-- [Provider portal test plan](docs/PROVIDER_PORTAL_TEST_PLAN.md)
+- [Provider API test plan](docs/PROVIDER_API_TEST_PLAN.md)
 - [Testnet-to-Mainnet release checklist](docs/MAINNET_RELEASE_CHECKLIST.md)
 
 GitHub Actions type-checks the server/database TypeScript, runs the automated Node test suite and builds the production frontend on pushes and pull requests. Passing CI is necessary, but does not replace live Pi Browser, database migration or payment testing.

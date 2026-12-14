@@ -39,15 +39,3 @@ test("provider API contains every category and owner-scoped catalog mutations", 
   assert.match(api, /Unsupported service mode/);
   assert.match(api, /itemType must be PRODUCT or SERVICE/);
 });
-
-test("provider portal has Pi authentication and accessible status feedback", async () => {
-  const html = await read("../public/provider-portal.html");
-  assert.match(html, /sdk\.minepi\.com\/pi-sdk\.js/);
-  assert.match(html, /Pi\.authenticate\(\["username"\]/);
-  assert.match(html, /aria-live="polite"/);
-  assert.match(html, /id="merchantType"/);
-  assert.match(html, /id="profile-form"/);
-  assert.match(html, /id="item-form"/);
-  assert.match(html, /item-thumb/);
-  assert.match(html, /id="itemOptions"/);
-});
