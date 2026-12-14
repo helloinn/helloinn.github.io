@@ -38,8 +38,8 @@ test('the rider names the fare and the only limits are absolute', async () => {
     const { rules, dir } = await loadRules();
     try {
         const bounds = rules.offerBounds();
-        assert.equal(bounds.minPi, 0.01);
-        assert.equal(bounds.maxPi, 100);
+        assert.equal(bounds.minPi, 0.0001);
+        assert.equal(bounds.maxPi, 100000);
         // Nothing about the trip can move these bounds.
         assert.equal(rules.offerBounds().minPi, rules.MIN_OFFER_PI);
         assert.equal(rules.offerBounds().maxPi, rules.MAX_OFFER_PI);
@@ -65,7 +65,9 @@ test('a missing or silly offered fare is a 400, never a guess', async () => {
         assert.throws(() => rules.parseOfferedFare(undefined), /required/);
         assert.throws(() => rules.parseOfferedFare('abc'), /required/);
         assert.throws(() => rules.parseOfferedFare(0), /at least/);
-        assert.throws(() => rules.parseOfferedFare(500), /cannot be more than/);
+        assert.equal(rules.parseOfferedFare(0.0001), 0.0001);
+        assert.equal(rules.parseOfferedFare(500), 500);
+        assert.throws(() => rules.parseOfferedFare(100000.0001), /cannot be more than/);
     } finally {
         await rm(dir, { recursive: true, force: true });
     }
@@ -143,10 +145,17 @@ test('amounts compare as exact 1/10000 units, not as floats', async () => {
 
 test('the schema and the migration agree on the fare columns', async () => {
     const schema = await readFile(new URL('../db/schema.ts', import.meta.url), 'utf8');
-    const migration = await readFile(
-        new URL('../netlify/database/migrations/20261212120000_ride_fixed_fare.sql', import.meta.url),
-        'utf8',
-    );
+    // The fare columns are created in one migration and re-typed as numeric in a
+    // later one, so both are read: checking only the first made this test fail on
+    // a tree where the ALTER lives in the follow-up migration.
+    const migration = (await Promise.all([
+        readFile(new URL('../netlify/database/migrations/20261212120000_ride_fixed_fare.sql', import.meta.url), 'utf8'),
+        readFile(new URL('../netlify/database/migrations/20261213120000_fare_numeric_scale.sql', import.meta.url), 'utf8'),
+    ])).join('\n')
+
+    // Postgres DDL is often aligned with extra spaces; compare on normalised spacing
+    // so an alignment edit cannot break the assertion.
+    .replace(/[ \t]+/g, ' ');
 
     // Both sides must use the exact decimal type, and the schema must read it as a
     // number, because Postgres sends numeric as a string.

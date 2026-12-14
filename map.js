@@ -375,10 +375,13 @@ function createGoogleLayer(container, maps) {
 
 function createLeafletLayer(container) {
     const lmap = L.map(container, { zoomControl: true }).setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 13);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    // Public OpenStreetMap raster tiles: no key, no account, no billing.
+    // The CARTO dark basemap needed an API key, which is why the fallback map
+    // showed a grey "API KEY REQUIRED" box instead of streets.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        subdomains: 'abcd',
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        // Required by the OSM tile usage policy: this credit must stay visible.
+        attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
     }).addTo(lmap);
 
     const taxiIcon = () => L.divIcon({ className: 'taxi-marker', html: '🚕', iconSize: [28, 28], iconAnchor: [14, 14] });

@@ -11,8 +11,8 @@ import { HttpError, roundPi } from "./http.js";
 
 /** Absolute floor/ceiling for one taxi ride, in Pi. These are the only limits:
  *  the server prices nothing, so there is no reference fare to compare against. */
-export const MIN_OFFER_PI = 0.01;
-export const MAX_OFFER_PI = 100;
+export const MIN_OFFER_PI = 0.0001;
+export const MAX_OFFER_PI = 100000;
 
 /** Pi rejects amounts with more than 7 decimals; the app never shows more than 4. */
 const AMOUNT_EPSILON = 1e-7;
