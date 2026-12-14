@@ -95,7 +95,7 @@ Setup, in order:
 
 1. Google Cloud Console: create a project, enable **billing** (Google will not serve tiles without it), then enable **Maps JavaScript API** (and **Places API** if you want address search later).
 2. Credentials -> API key -> *Application restrictions* = **Websites**: `https://taxipic.netlify.app/*` and `http://localhost:5173/*`. *API restrictions* = only the two APIs above.
-3. Netlify -> Site configuration -> Environment variables -> `VITE_GOOGLE_MAPS_API_KEY=*** key>`, then redeploy (Vite inlines the value during the build, so a redeploy is required).
+3. Netlify -> Site configuration -> Environment variables -> `VITE_GOOGLE_MAPS_API_KEY=<your key>`, then redeploy (Vite inlines the value during the build, so a redeploy is required).
 4. Local: copy `.env.example` to `.env`, fill the value, `npm run build`.
 
 About the key: a Google Maps **browser** key is public by design, it ships in the JS bundle. That is not a leak to hide, it is a key to restrict by referrer and API. Do not put a server key, a service-account JSON or a Pi secret anywhere in the frontend.
