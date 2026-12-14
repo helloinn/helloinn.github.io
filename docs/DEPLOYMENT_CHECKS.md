@@ -1,5 +1,14 @@
 # Taxipic deployment checks — Netlify and Vercel
 
+## 2026-12-14 merge record
+
+`main` moved to `b028c7a` after PR #15 (OpenStreetMap tiles with the matching CSP, Pi sign-in timeouts, wider fare limits) and then PR #14 (provider portal removed, provider API kept).
+
+On that commit, in a clean clone of `main`:
+- `npm test` — 62 tests, 62 pass, 0 fail
+- `npm run typecheck` — clean
+- `npm run build` — clean, produces `dist/assets/index-CkN7ercU.js`
+
 ## What was observed on PR #11
 
 The PR head is `Ze0ro99/Taxipic:main` and the base is `helloinn/helloinn.github.io:main`.
